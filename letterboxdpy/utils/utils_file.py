@@ -105,7 +105,7 @@ class CsvFile(File):
 
         filepath = cls._get_path(path)
         if os.path.exists(filepath):
-            with open(filepath, encoding="utf-8") as f:
+            with open(filepath, newline="", encoding="utf-8") as f:
                 return list(csv.reader(f))
         return None
 
