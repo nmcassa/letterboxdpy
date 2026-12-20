@@ -8,7 +8,7 @@ class MovieReviews:
 
     def __init__(self, slug: str):
         self.slug = slug
-        self.url = f"{DOMAIN}/film/{slug}/reviews"
+        self.url = f"{DOMAIN}/film/{slug}/reviews/"
 
     def get_reviews(self, page: int | None = None, max_pages: int | None = 1) -> dict:
         """Get recent reviews for this movie (defaults to 1 page)."""
@@ -24,7 +24,7 @@ class MovieReviews:
         self, page: int | None = None, max_pages: int | None = 1
     ) -> dict:
         """Get popular reviews for this movie (defaults to 1 page)."""
-        url = f"{self.url}/by/activity"
+        url = f"{self.url}by/activity/"
         return extract_movie_reviews(url, page=page, max_pages=max_pages)
 
     def get_reviews_by_rating(self, rating: float) -> dict:
