@@ -119,19 +119,49 @@ print(f"Likes: {stats.get('likes')}")
 
 ## Reviews & Ratings
 
-Read community reviews with optional filtering by star rating:
+Read community reviews from the film page or fetch paginated reviews:
 
 ```python
-# Popular reviews listed on the film page
+# Popular reviews listed on the film profile page
 for review in movie.popular_reviews[:3]:
     print(f"- {review['user']['display_name']}: {review['rating']} stars")
     print(f"  \"{review['review']}\"")
 
-# Fetch paginated reviews or filter by exact rating
-five_star_reviews = movie.get_reviews_by_rating(5.0)
+# Fetch paginated recent reviews (defaults to 1 page)
+recent = movie.get_reviews()            # alias: movie.get_recent_reviews()
+page_two = movie.get_reviews(page=2)
+first_three_pages = movie.get_reviews(max_pages=3)
+
+# Fetch paginated popular reviews (/reviews/by/activity/)
+popular = movie.get_all_popular_reviews(max_pages=1)
 ```
 
-??? example "Example Popular Review Structure"
+??? example "Example `get_reviews()` Response Payload (Truncated)"
+
+    ```json
+    {
+      "available": true,
+      "count": 12,
+      "last_page": 1,
+      "reviews": {
+        "1234567890": {
+          "user": {
+            "username": "example_user",
+            "display_name": "Example User",
+            "link": "https://letterboxd.com/example_user/"
+          },
+          "rating": 4.5,
+          "review": {
+            "content": "Outstanding cinematography and pacing throughout.",
+            "spoiler": false
+          },
+          "date": "2026-12-20"
+        }
+      }
+    }
+    ```
+
+??? example "Example Popular Review Structure (`movie.popular_reviews`)"
 
     ```json
     {

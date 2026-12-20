@@ -10,7 +10,7 @@ We follow a structured branch workflow:
 - **`staging`**: Pre-release testing branch, merged from `develop`.
 - **`main`**: Production-ready release branch, tagged for PyPI releases.
 
-Please submit all pull requests to `develop`, not `main`.
+Please submit all pull requests to `main`.
 
 ## Development Setup
 
