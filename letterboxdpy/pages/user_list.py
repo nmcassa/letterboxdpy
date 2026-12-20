@@ -127,7 +127,7 @@ def extract_movies(
         movies = extract_movies_from_vertical_list(dom)
         data |= movies
 
-        if len(movies) < items_per_page:
+        if dom.select_one("a.next") is None:
             break
 
         page += 1
