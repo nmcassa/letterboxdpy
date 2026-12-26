@@ -1536,7 +1536,7 @@ Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py<
 <p>Pre-commit hooks automatically check linting rules with Ruff and validate commit title length before each commit:</p>
 <ul>
 <li><strong>Ruff &amp; Ruff-Format:</strong> Runs on commit to verify and auto-format staged files.</li>
-<li><strong>Commit Title Length:</strong> Validates that the first line of the commit message follows <a href="https://www.conventionalcommits.org/">Conventional Commits</a> and is at or under <strong>62 characters</strong> (checked on <code>commit-msg</code>).</li>
+<li><strong>Commit Title:</strong> Validates that the first line of the commit message follows <a href="https://www.conventionalcommits.org/">Conventional Commits</a> (<code>feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert</code>) and is at or under <strong>62 characters</strong> (checked on <code>commit-msg</code>).</li>
 </ul>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install hooks for both pre-commit and commit-msg stages</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>pre-commit<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg
@@ -1548,6 +1548,7 @@ Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py<
 <h2 id="ci-cd-pipeline">CI / CD Pipeline</h2>
 <p>GitHub Actions automatically runs on every push and pull request against the <code>main</code> branch:</p>
 <ol>
+<li><strong>PR Title Check:</strong> Validates that pull request titles follow the Conventional Commits specification.</li>
 <li><strong>Lint &amp; Test:</strong> Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).</li>
 <li><strong>Verify Docs:</strong> Runs <code>mkdocs build --strict</code> to ensure zero broken links or documentation errors.</li>
 <li><strong>Deploy Docs:</strong> Builds and deploys the site to GitHub Pages on every push to <code>main</code>.</li>
