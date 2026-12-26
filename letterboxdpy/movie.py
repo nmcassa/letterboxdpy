@@ -9,9 +9,12 @@ from letterboxdpy.pages import (
 from letterboxdpy.types import (
     CastMember,
     CrewMember,
+    ListsCollection,
     MovieDetailItem,
     MovieExtendedDetails,
     MovieGenreItem,
+    MovieReviewsByRatingResponse,
+    MovieReviewsResponse,
     MovieTrailer,
     PopularReview,
 )
@@ -159,30 +162,32 @@ class Movie:
         return self.pages.profile.get_extended_details()
 
     # LISTS PAGE
-    def get_lists(self) -> dict:
+    def get_lists(self) -> ListsCollection:
         return self.pages.lists.get_lists()
 
     # MEMBERS PAGE
-    def get_watchers_stats(self) -> dict:
+    def get_watchers_stats(self) -> dict[str, int | None]:
         return self.pages.members.get_watchers_stats()
 
     # REVIEWS PAGE
-    def get_reviews(self, page: int | None = None, max_pages: int | None = 1) -> dict:
+    def get_reviews(
+        self, page: int | None = None, max_pages: int | None = 1
+    ) -> MovieReviewsResponse:
         return self.pages.reviews.get_reviews(page=page, max_pages=max_pages)
 
     def get_recent_reviews(
         self, page: int | None = None, max_pages: int | None = 1
-    ) -> dict:
+    ) -> MovieReviewsResponse:
         return self.pages.reviews.get_recent_reviews(page=page, max_pages=max_pages)
 
     def get_all_popular_reviews(
         self, page: int | None = None, max_pages: int | None = 1
-    ) -> dict:
+    ) -> MovieReviewsResponse:
         return self.pages.reviews.get_all_popular_reviews(
             page=page, max_pages=max_pages
         )
 
-    def get_reviews_by_rating(self, rating: float) -> dict:
+    def get_reviews_by_rating(self, rating: float) -> MovieReviewsByRatingResponse:
         return self.pages.reviews.get_reviews_by_rating(rating)
 
     # SIMILAR MOVIES

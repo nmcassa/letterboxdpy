@@ -19,7 +19,7 @@ class MovieMembers:
     def dom(self) -> BeautifulSoup:
         return parse_url(self.url)
 
-    def get_watchers_stats(self) -> dict:
+    def get_watchers_stats(self) -> dict[str, int | None]:
         """Get movie watchers' statistics."""
         return extract_movie_watchers_stats(self.dom)
 
@@ -27,11 +27,11 @@ class MovieMembers:
 # TODO: /fans, /likes, /reviews, /lists
 
 
-def extract_movie_watchers_stats(dom) -> dict:
+def extract_movie_watchers_stats(dom) -> dict[str, int | None]:
     """Extract movie watchers' statistics from members page."""
     try:
         # Extract watchers data from DOM.
-        stats = {}
+        stats: dict[str, int | None] = {}
         content_nav = dom.find("div", {"id": "content-nav"})
         if content_nav:
             for a in content_nav.find_all("a", title=True):

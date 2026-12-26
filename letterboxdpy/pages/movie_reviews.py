@@ -1,5 +1,6 @@
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import MovieReviewsByRatingResponse, MovieReviewsResponse
 from letterboxdpy.utils.utils_url import get_page_url
 
 
@@ -10,31 +11,33 @@ class MovieReviews:
         self.slug = slug
         self.url = f"{DOMAIN}/film/{slug}/reviews/"
 
-    def get_reviews(self, page: int | None = None, max_pages: int | None = 1) -> dict:
+    def get_reviews(
+        self, page: int | None = None, max_pages: int | None = 1
+    ) -> MovieReviewsResponse:
         """Get recent reviews for this movie (defaults to 1 page)."""
         return extract_movie_reviews(self.url, page=page, max_pages=max_pages)
 
     def get_recent_reviews(
         self, page: int | None = None, max_pages: int | None = 1
-    ) -> dict:
+    ) -> MovieReviewsResponse:
         """Get recent reviews for this movie (defaults to 1 page)."""
         return extract_movie_reviews(self.url, page=page, max_pages=max_pages)
 
     def get_all_popular_reviews(
         self, page: int | None = None, max_pages: int | None = 1
-    ) -> dict:
+    ) -> MovieReviewsResponse:
         """Get popular reviews for this movie (defaults to 1 page)."""
         url = f"{self.url}by/activity/"
         return extract_movie_reviews(url, page=page, max_pages=max_pages)
 
-    def get_reviews_by_rating(self, rating: float) -> dict:
+    def get_reviews_by_rating(self, rating: float) -> MovieReviewsByRatingResponse:
         """Get reviews filtered by rating."""
         return extract_movie_reviews_by_rating(self.url, rating)
 
 
 def extract_movie_reviews(
     url: str, page: int | None = None, max_pages: int | None = 1
-) -> dict:
+) -> MovieReviewsResponse:
     """Extract reviews for a movie with optional pagination limits."""
     if page is not None and page < 1:
         raise ValueError("Page number must be >= 1")
@@ -42,7 +45,12 @@ def extract_movie_reviews(
         raise ValueError("max_pages must be >= 1")
 
     current_page = page or 1
-    data = {"available": False, "count": 0, "last_page": current_page, "reviews": {}}
+    data: MovieReviewsResponse = {
+        "available": False,
+        "count": 0,
+        "last_page": current_page,
+        "reviews": {},
+    }
 
     while True:
         dom = parse_url(get_page_url(url, current_page))
@@ -59,23 +67,26 @@ def extract_movie_reviews(
                 continue
 
             full_text_url = review_body.get("data-full-text-url")
-            if not full_text_url or "viewing:" not in full_text_url:
+            if not isinstance(full_text_url, str) or "viewing:" not in full_text_url:
                 continue
 
             log_id = full_text_url.rstrip("/").split("viewing:")[-1]
 
             user = log.find("a", {"class": ["avatar"]})
-            user_link = DOMAIN + user["href"] if user and user.get("href") else None
-            username = user["href"].strip("/") if user and user.get("href") else None
+            href = user.get("href") if user else None
+            user_href = href if isinstance(href, str) else None
+            user_link = DOMAIN + user_href if user_href else None
+            username = user_href.strip("/") if user_href else None
 
-            display_name = log.find("strong", {"class": ["displayname"]})
-            display_name = display_name.text.strip() if display_name else None
+            display_name_elem = log.find("strong", {"class": ["displayname"]})
+            display_name = display_name_elem.text.strip() if display_name_elem else None
 
-            rating = log.find("span", {"class": ["inline-rating"]})
-            if rating:
-                title = rating.find("title")
+            rating_elem = log.find("span", {"class": ["inline-rating"]})
+            rating: float | None = None
+            if rating_elem:
+                title = rating_elem.find("title")
                 rating = (
-                    title.text.count("★") + title.text.count("½") * 0.5
+                    float(title.text.count("★") + title.text.count("½") * 0.5)
                     if title
                     else None
                 )
@@ -84,10 +95,16 @@ def extract_movie_reviews(
                 p.get_text(" ", strip=True) for p in review_body.find_all("p")
             ).strip()
             review = review or None
-            spoiler = "contains-spoilers" in review_body.get("class", [])
+            body_classes = review_body.get("class")
+            spoiler = (
+                "contains-spoilers" in body_classes
+                if isinstance(body_classes, list)
+                else False
+            )
 
-            date = log.find("time", {"class": ["timestamp"]})
-            date = date["datetime"] if date and date.get("datetime") else None
+            date_elem = log.find("time", {"class": ["timestamp"]})
+            date_attr = date_elem.get("datetime") if date_elem else None
+            date = date_attr if isinstance(date_attr, str) else None
 
             data["reviews"][log_id] = {
                 "user": {
@@ -116,6 +133,8 @@ def extract_movie_reviews(
     return data
 
 
-def extract_movie_reviews_by_rating(url: str, rating: float) -> dict:
+def extract_movie_reviews_by_rating(
+    url: str, rating: float
+) -> MovieReviewsByRatingResponse:
     """Extract reviews filtered by rating for a movie."""
     return {"available": False, "count": 0, "rating": rating, "reviews": []}
