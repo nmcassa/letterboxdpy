@@ -212,6 +212,7 @@ class WatchlistResponse(TypedDict):
     count: int
     last_page: int | None
     filters: dict[str, Any] | None
+    sort_by: str | None
     data: dict[str, WatchlistMovieItem]
 
 

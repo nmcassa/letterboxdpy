@@ -16,17 +16,19 @@ class Watchlist:
     """High-level interface for a user's Letterboxd watchlist."""
 
     class WatchlistPages:
-        def __init__(self, username: str) -> None:
-            self.watchlist = user_watchlist.UserWatchlist(username)
+        def __init__(self, username: str, sort_by: str | None = None) -> None:
+            self.watchlist = user_watchlist.UserWatchlist(username, sort_by=sort_by)
 
-    def __init__(self, username: str) -> None:
+    def __init__(self, username: str, sort_by: str | None = None) -> None:
         assert re.match("^[A-Za-z0-9_]+$", username), "Invalid author"
 
         self.username = username
-        self.pages = self.WatchlistPages(self.username)
+        self.pages = self.WatchlistPages(self.username, sort_by=sort_by)
+        self.sort_by = self.pages.watchlist.sort_by
 
         self.url = self.get_url()
         self.count = self.get_count()
+        self.last_page = self.get_last_page(self.count)
 
         self._movies = None
 
@@ -63,9 +65,20 @@ class Watchlist:
         """Return the total number of films in this watchlist."""
         return self.pages.watchlist.get_count()
 
-    def get_movies(self) -> dict[str, ListMovieItem]:
-        """Fetch all films in this watchlist."""
-        return self.pages.watchlist.get_movies()
+    def get_last_page(self, count: int | None = None) -> int:
+        """Return the last page number for this watchlist."""
+        return self.pages.watchlist.get_last_page(count=count)
+
+    def get_movies(
+        self,
+        sort_by: str | None = None,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> dict[str, ListMovieItem]:
+        """Fetch films in this watchlist with optional sorting and pagination."""
+        return self.pages.watchlist.get_movies(
+            sort_by=sort_by, page=page, max_pages=max_pages
+        )
 
 
 if __name__ == "__main__":
