@@ -102,11 +102,24 @@ class Search:
             "results": results,
         }
 
+    @staticmethod
+    def _require_tag(elem: Tag | None, label: str) -> Tag:
+        if elem is None:
+            raise ValueError(f"Missing expected element: {label}")
+        return elem
+
+    @staticmethod
+    def _attr_str(elem: Tag, key: str, default: str = "") -> str:
+        val = elem.get(key)
+        return val if isinstance(val, str) else default
+
     def extract_search_results(self) -> Iterator[Tag]:
         cursor: str | None = None
         while True:
             url = self.get_search_page_url(cursor)
             dom = parse_url(url)
+            if dom.html is None or dom.html.body is None:
+                break
             result_elem = dom.html.body.find("ul", recursive=False)
             if result_elem is None:
                 break
@@ -117,7 +130,8 @@ class Search:
                 break
 
     def get_cursor(self, result_elem: Tag) -> str | None:
-        return None if (cursor := result_elem.get("data-cursor")) == "" else cursor
+        cursor = result_elem.get("data-cursor")
+        return cursor if isinstance(cursor, str) and cursor else None
 
     def get_search_page_url(self, cursor: str | None) -> str:
         params = {"cursor": cursor, "adult": "" if self.adult else None}
@@ -187,14 +201,17 @@ class Search:
                 raise ValueError
 
     def parse_film(self, result_item_elem: Tag) -> SearchFilmResult:
-        film_container = result_item_elem.find("div", class_="react-component figure")
-        slug = film_container.get("data-item-slug")
-        name = film_container.get("data-item-name")
+        film_container = self._require_tag(
+            result_item_elem.find("div", class_="react-component figure"),
+            "film container",
+        )
+        slug = self._attr_str(film_container, "data-item-slug")
+        name = self._attr_str(film_container, "data-item-name") or None
         title, year = extract_name_year_from_movie_title(name)
-        url = f"{DOMAIN}{film_container.get('data-target-link')}"
+        url = f"{DOMAIN}{self._attr_str(film_container, 'data-target-link')}"
 
         def _parse_director(a: Tag) -> SearchResultDirector:
-            href = a.get("href", "")
+            href = self._attr_str(a, "href")
             return {
                 "name": a.get_text(strip=True),
                 "slug": href.split("/")[-2],
@@ -220,43 +237,61 @@ class Search:
         }
 
     def parse_review(self, result_item_elem: Tag) -> SearchReviewResult:
-        article = result_item_elem.find("article")
-        username = article.get("data-owner")
+        article = self._require_tag(result_item_elem.find("article"), "review article")
+        username = self._attr_str(article, "data-owner")
         user_url = f"{DOMAIN}/{username}/"
 
-        movie_container = article.find("div", class_="react-component figure")
-        movie_slug = movie_container.get("data-item-slug")
-        movie_name = movie_container.get("data-item-name")
+        movie_container = self._require_tag(
+            article.find("div", class_="react-component figure"),
+            "review movie container",
+        )
+        movie_slug = self._attr_str(movie_container, "data-item-slug")
+        movie_name = self._attr_str(movie_container, "data-item-name") or None
         movie_title, movie_year = extract_name_year_from_movie_title(movie_name)
-        movie_url = f"{DOMAIN}{movie_container.get('data-item-link')}"
+        movie_url = f"{DOMAIN}{self._attr_str(movie_container, 'data-item-link')}"
 
-        review_body = article.find("div", class_="body", recursive=False)
-        url = f"{DOMAIN}" + review_body.find("h2", class_="primaryname prettify").find(
-            "a"
-        ).get("href")
+        review_body = self._require_tag(
+            article.find("div", class_="body", recursive=False), "review body"
+        )
+        headline = self._require_tag(
+            review_body.find("h2", class_="primaryname prettify"), "review headline"
+        )
+        headline_link = self._require_tag(headline.find("a"), "review link")
+        url = f"{DOMAIN}{self._attr_str(headline_link, 'href')}"
 
-        display_name_elem = review_body.find("strong", class_="displayname")
+        display_name_elem = self._require_tag(
+            review_body.find("strong", class_="displayname"), "review display name"
+        )
         display_name = display_name_elem.get_text()
 
         rating_elem = review_body.find("span", class_="rating")
-        rating = (
-            None
-            if rating_elem is None
-            else extract_number_from_text(rating_elem.get("class")[-1]) / 2
-        )
+        rating: float | None = None
+        if rating_elem is not None:
+            rating_classes = rating_elem.get("class")
+            if isinstance(rating_classes, list) and rating_classes:
+                rating_num = extract_number_from_text(rating_classes[-1])
+                if rating_num is not None:
+                    rating = rating_num / 2
         liked_elem = review_body.find("span", class_="label", string="Liked")
         liked = liked_elem is not None
 
-        review_text_elem = review_body.find(
-            "div", class_="body-text -prose -reset js-review-body js-collapsible-text"
+        review_text_elem = self._require_tag(
+            review_body.find(
+                "div",
+                class_="body-text -prose -reset js-review-body js-collapsible-text",
+            ),
+            "review text",
         )
         full_text = review_text_elem.find("div", class_="collapsed-text") is None
         review_text = review_text_elem.get_text(strip=True, separator=" ")
 
-        review_actions = review_body.find(
-            "p", class_="like-link-target react-component"
+        review_actions = self._require_tag(
+            review_body.find("p", class_="like-link-target react-component"),
+            "review actions",
         )
-        likes = extract_number_from_text(review_actions.get("data-count"), join=True)
+        likes = extract_number_from_text(
+            self._attr_str(review_actions, "data-count"), join=True
+        )
 
         return {
             "type": "review",
@@ -280,17 +315,21 @@ class Search:
         }
 
     def parse_list(self, result_item_elem: Tag) -> SearchListResult:
-        list_body = result_item_elem.find("div", class_="body")
-        href_elem = list_body.find("a")
-        href = href_elem.get("href")
+        list_body = self._require_tag(
+            result_item_elem.find("div", class_="body"), "list body"
+        )
+        href_elem = self._require_tag(list_body.find("a"), "list link")
+        href = self._attr_str(href_elem, "href")
         url = f"{DOMAIN}{href}"
         username, _, slug = href.split("/")[1:-1]
         owner_url = f"{DOMAIN}/{username}/"
         title = href_elem.text
         display_name_elem = href_elem.find_next("strong", class_="displayname")
-        display_name = display_name_elem.text
+        display_name = display_name_elem.text if display_name_elem else ""
 
-        film_count_elem = list_body.find("span", class_="value")
+        film_count_elem = self._require_tag(
+            list_body.find("span", class_="value"), "list film count"
+        )
         film_count = extract_number_from_text(film_count_elem.text)
 
         like_count_elem = list_body.find("span", class_="label")
@@ -327,14 +366,19 @@ class Search:
         }
 
     def parse_story(self, result_item_elem: Tag) -> SearchStoryResult:
-        detail_elem = result_item_elem.find("div", class_="detail")
-        author_elem = detail_elem.find("a", class_="owner")
-        author_href = author_elem.get("href")
+        detail_elem = self._require_tag(
+            result_item_elem.find("div", class_="detail"), "story detail"
+        )
+        author_elem = self._require_tag(
+            detail_elem.find("a", class_="owner"), "story author"
+        )
+        author_href = self._attr_str(author_elem, "href")
         author_url = f"{DOMAIN}{author_href}"
         author_name = author_elem.text
 
-        href_elem = detail_elem.find("h3").find("a")
-        href = href_elem.get("href")
+        h3_elem = self._require_tag(detail_elem.find("h3"), "story headline")
+        href_elem = self._require_tag(h3_elem.find("a"), "story link")
+        href = self._attr_str(href_elem, "href")
         url = f"{DOMAIN}{href}"
         title = href_elem.text
 
@@ -352,19 +396,21 @@ class Search:
         }
 
     def parse_cast_crew(self, result_item_elem: Tag) -> SearchCastCrewResult:
-        href_elem = result_item_elem.find("a")
-        href = href_elem.get("href")
+        href_elem = self._require_tag(result_item_elem.find("a"), "cast/crew link")
+        href = self._attr_str(href_elem, "href")
         name = href_elem.text
         type_, slug = href.split("/")[1:3]
         url = f"{DOMAIN}{href}"
 
         def _parse_movie(movie_elem: Tag) -> SearchPopularMovie:
             return {
-                "url": f"{DOMAIN}{movie_elem.get('href')}",
+                "url": f"{DOMAIN}{self._attr_str(movie_elem, 'href')}",
                 "title": movie_elem.text,
             }
 
-        film_metadata = result_item_elem.find("p", class_="film-metadata")
+        film_metadata = self._require_tag(
+            result_item_elem.find("p", class_="film-metadata"), "film metadata"
+        )
         movie_list = film_metadata.find_all("a", class_="text-slug")
         popular_movies = list(map(_parse_movie, movie_list))
 
@@ -378,9 +424,9 @@ class Search:
 
     def parse_member(self, result_item_elem: Tag) -> SearchMemberResult:
         avatar_elem, name_elem = result_item_elem.find_all("a")
-        img_elem = avatar_elem.find("img")
-        avatar = Avatar(img_elem.get("src")).upscaled_data
-        href = name_elem.get("href")
+        img_elem = self._require_tag(avatar_elem.find("img"), "member avatar image")
+        avatar = Avatar(self._attr_str(img_elem, "src")).upscaled_data
+        href = self._attr_str(name_elem, "href")
         url = f"{DOMAIN}{href}"
         username = href.split("/")[1]
 
@@ -398,29 +444,36 @@ class Search:
         }
 
     def parse_tag(self, result_item_elem: Tag) -> SearchTagResult:
-        tag_elem = result_item_elem.find("a")
+        tag_elem = self._require_tag(result_item_elem.find("a"), "tag link")
         return {
             "type": "tag",
             "tag": tag_elem.get_text(),
-            "url": f"{DOMAIN}{tag_elem.get('href')}",
+            "url": f"{DOMAIN}{self._attr_str(tag_elem, 'href')}",
         }
 
     def parse_article(self, result_item_elem: Tag) -> SearchArticleResult:
-        detail_elem = result_item_elem.find("div", class_="detail")
-        date_elem = detail_elem.find("time")
-        date = date_elem.get("datetime")
+        detail_elem = self._require_tag(
+            result_item_elem.find("div", class_="detail"), "article detail"
+        )
+        date_elem = self._require_tag(detail_elem.find("time"), "article date")
+        date = self._attr_str(date_elem, "datetime") or None
 
-        href_elem = detail_elem.find("a")
-        detail_elem = result_item_elem.find("div", class_="detail")
-        href = href_elem.get("href")
+        href_elem = self._require_tag(detail_elem.find("a"), "article link")
+        href = self._attr_str(href_elem, "href")
         url = f"{DOMAIN}{href}"
         slug = href.split("/")[2]
 
-        title = href_elem.find("h3").get_text()
-        teaser = href_elem.find("div", class_="teaser").get_text(strip=True)
+        title_elem = self._require_tag(href_elem.find("h3"), "article title")
+        teaser_elem = self._require_tag(
+            href_elem.find("div", class_="teaser"), "article teaser"
+        )
+        title = title_elem.get_text()
+        teaser = teaser_elem.get_text(strip=True)
 
-        author_elem = detail_elem.find("a", class_="owner")
-        author_href = author_elem.get("href")
+        author_elem = self._require_tag(
+            detail_elem.find("a", class_="owner"), "article author"
+        )
+        author_href = self._attr_str(author_elem, "href")
         author_url = f"{DOMAIN}{author_href}"
         author = author_elem.get_text()
 
@@ -435,9 +488,9 @@ class Search:
         }
 
     def parse_episode(self, result_item_elem: Tag) -> SearchEpisodeResult:
-        title_elem = result_item_elem.find("h3")
-        href_elem = title_elem.find("a")
-        href = href_elem.get("href")
+        title_elem = self._require_tag(result_item_elem.find("h3"), "episode title")
+        href_elem = self._require_tag(title_elem.find("a"), "episode link")
+        href = self._attr_str(href_elem, "href")
         url = f"{DOMAIN}{href}"
         title = href_elem.get_text(strip=True)
 
