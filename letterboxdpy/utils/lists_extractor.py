@@ -11,6 +11,7 @@ from fastfingertips.string_utils import extract_number_from_text
 
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import ListsCollection, ListSummaryItem
 from letterboxdpy.utils.utils_parser import extract_and_convert_shorthand
 from letterboxdpy.utils.utils_url import extract_path_segment, get_page_url
 
@@ -38,7 +39,7 @@ class ListsExtractor:
     LISTS_PER_PAGE = 12
 
     @classmethod
-    def from_url(cls, base_url: str, max_lists: int | None = None) -> dict:
+    def from_url(cls, base_url: str, max_lists: int | None = None) -> ListsCollection:
         """
         Extract lists collection from URL.
 
@@ -47,9 +48,14 @@ class ListsExtractor:
             max_lists: Maximum number of lists to return (optional limit)
 
         Returns:
-            dict: Contains 'lists', 'count', 'last_page'
+            ListsCollection: Contains 'limit', 'count', 'last_page', 'lists'
         """
-        data = {"limit": False, "count": 0, "last_page": 1, "lists": {}}
+        data: ListsCollection = {
+            "limit": False,
+            "count": 0,
+            "last_page": 1,
+            "lists": {},
+        }
         page = 1
 
         while True:
@@ -85,7 +91,7 @@ class ListsExtractor:
         return dom.find_all("article", {"class": "list-summary"})
 
     @classmethod
-    def _extract_list_data(cls, item) -> dict:
+    def _extract_list_data(cls, item) -> dict[str, ListSummaryItem]:
         """Extract data from a list item."""
 
         def get_id() -> str:

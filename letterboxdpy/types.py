@@ -213,3 +213,52 @@ class WatchlistResponse(TypedDict):
     last_page: int | None
     filters: dict[str, Any] | None
     data: dict[str, WatchlistMovieItem]
+
+
+class ListSummaryItem(TypedDict):
+    title: str
+    slug: str | None
+    description: str
+    url: str
+    count: int
+    likes: int
+    comments: int
+
+
+class ListsCollection(TypedDict):
+    limit: bool
+    count: int
+    last_page: int
+    lists: dict[str, ListSummaryItem]
+
+
+class MovieReviewAuthor(TypedDict):
+    username: str | None
+    display_name: str | None
+    link: str | None
+
+
+class MovieReviewContent(TypedDict):
+    content: str | None
+    spoiler: bool
+
+
+class MovieReviewItem(TypedDict):
+    user: MovieReviewAuthor
+    rating: float | None
+    review: MovieReviewContent
+    date: str | None
+
+
+class MovieReviewsResponse(TypedDict):
+    available: bool
+    count: int
+    last_page: int
+    reviews: dict[str, MovieReviewItem]
+
+
+class MovieReviewsByRatingResponse(TypedDict):
+    available: bool
+    count: int
+    rating: float
+    reviews: list[Any]

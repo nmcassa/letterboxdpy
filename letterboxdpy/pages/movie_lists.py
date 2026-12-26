@@ -1,4 +1,5 @@
 from letterboxdpy.constants.project import DOMAIN
+from letterboxdpy.types import ListsCollection
 from letterboxdpy.utils.lists_extractor import ListsExtractor
 
 
@@ -10,5 +11,5 @@ class MovieLists:
         self.slug = slug
         self.url = f"{DOMAIN}/film/{slug}/lists/"
 
-    def get_lists(self) -> dict:
+    def get_lists(self) -> ListsCollection:
         return ListsExtractor.from_url(self.url)
