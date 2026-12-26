@@ -1,4 +1,4 @@
-# Authentication API
+# API Reference: Authentication
 
 ::: letterboxdpy.auth.UserSession
     options:

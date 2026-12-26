@@ -7,7 +7,6 @@
       members:
         - get_page
         - parse_url
-        - _fetch
 
 ::: letterboxdpy.utils.utils_url.normalize_letterboxd_url
     options:

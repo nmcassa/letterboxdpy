@@ -2,8 +2,8 @@
 
 The `User` class is the primary interface for fetching and analyzing Letterboxd user profiles, watched films, diary entries, social networks, likes, lists, and activity logs.
 
-> [!NOTE]
-> Response payloads throughout this guide use sample mock data to demonstrate the returned schema structure without exposing personal accounts.
+!!! note
+    Response payloads throughout this guide use sample mock data to demonstrate the returned schema structure without exposing personal accounts.
 
 ---
 
@@ -327,8 +327,8 @@ for log_id, review in reviews_data["reviews"].items():
     }
     ```
 
-> [!NOTE]
-> Ratings are parsed from Letterboxd's SVG star glyph elements (`aria-label="★★★★½"`). Both the current SVG format and the legacy `rated-X` class format are supported, so ratings are always populated when present.
+!!! note
+    Ratings are parsed from Letterboxd's SVG star glyph elements (`aria-label="★★★★½"`). Both the current SVG format and the legacy `rated-X` class format are supported, so ratings are always populated when present.
 
 ---
 
@@ -399,8 +399,8 @@ following_activity = user.get_activity_following()
     }
     ```
 
-> [!NOTE]
-> Activity types are `review` (watched + wrote a review), `basic` (watched without a review), and `newlist` (created a list). The `url` field is a direct permalink to the film page or list — useful for deep-linking directly to the relevant content.
+!!! note
+    Activity types are `review` (watched + wrote a review), `basic` (watched without a review), and `newlist` (created a list). The `url` field is a direct permalink to the film page or list — useful for deep-linking directly to the relevant content.
 
 ---
 
