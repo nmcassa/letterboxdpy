@@ -139,7 +139,7 @@ class SearchMemberResult(TypedDict):
     username: str
     display_name: str
     badge: str | None
-    avatar: dict[str, Any]
+    avatar: "AvatarData"
 
 
 class SearchTagResult(TypedDict):
