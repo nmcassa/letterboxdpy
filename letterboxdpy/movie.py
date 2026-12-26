@@ -6,6 +6,15 @@ from letterboxdpy.pages import (
     movie_reviews,
     movie_similar,
 )
+from letterboxdpy.types import (
+    CastMember,
+    CrewMember,
+    MovieDetailItem,
+    MovieExtendedDetails,
+    MovieGenreItem,
+    MovieTrailer,
+    PopularReview,
+)
 from letterboxdpy.utils.utils_file import JsonFile
 
 
@@ -86,67 +95,67 @@ class Movie:
     def get_id(self) -> str:
         return self.pages.profile.get_id()
 
-    def get_title(self) -> str:
+    def get_title(self) -> str | None:
         return self.pages.profile.get_title()
 
-    def get_original_title(self) -> str:
+    def get_original_title(self) -> str | None:
         return self.pages.profile.get_original_title()
 
-    def get_runtime(self) -> int:
+    def get_runtime(self) -> int | None:
         return self.pages.profile.get_runtime()
 
-    def get_rating(self) -> float:
+    def get_rating(self) -> float | None:
         return self.pages.profile.get_rating()
 
-    def get_year(self) -> int:
+    def get_year(self) -> int | None:
         return self.pages.profile.get_year()
 
-    def get_tmdb_link(self) -> str:
+    def get_tmdb_link(self) -> str | None:
         return self.pages.profile.get_tmdb_link()
 
-    def get_tmdb_id(self) -> str:
+    def get_tmdb_id(self) -> str | None:
         return self.pages.profile.get_tmdb_id()
 
-    def get_imdb_link(self) -> str:
+    def get_imdb_link(self) -> str | None:
         return self.pages.profile.get_imdb_link()
 
-    def get_imdb_id(self) -> str:
+    def get_imdb_id(self) -> str | None:
         return self.pages.profile.get_imdb_id()
 
-    def get_poster(self) -> str:
+    def get_poster(self) -> str | None:
         return self.pages.profile.get_poster()
 
-    def get_banner(self) -> str:
+    def get_banner(self) -> str | None:
         return self.pages.profile.get_banner()
 
-    def get_tagline(self) -> str:
+    def get_tagline(self) -> str | None:
         return self.pages.profile.get_tagline()
 
-    def get_description(self) -> str:
+    def get_description(self) -> str | None:
         return self.pages.profile.get_description()
 
-    def get_trailer(self) -> dict:
+    def get_trailer(self) -> MovieTrailer | None:
         return self.pages.profile.get_trailer()
 
-    def get_alternative_titles(self) -> list:
+    def get_alternative_titles(self) -> list[str] | None:
         return self.pages.profile.get_alternative_titles()
 
-    def get_details(self) -> list:
+    def get_details(self) -> list[MovieDetailItem]:
         return self.pages.profile.get_details()
 
-    def get_genres(self) -> list:
+    def get_genres(self) -> list[MovieGenreItem]:
         return self.pages.profile.get_genres()
 
-    def get_cast(self) -> list:
+    def get_cast(self) -> list[CastMember]:
         return self.pages.profile.get_cast()
 
-    def get_crew(self) -> dict:
+    def get_crew(self) -> dict[str, list[CrewMember]]:
         return self.pages.profile.get_crew()
 
-    def get_popular_reviews(self) -> list:
+    def get_popular_reviews(self) -> list[PopularReview]:
         return self.pages.profile.get_popular_reviews()
 
-    def get_details_from_details(self) -> dict:
+    def get_details_from_details(self) -> MovieExtendedDetails:
         return self.pages.profile.get_extended_details()
 
     # LISTS PAGE
