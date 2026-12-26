@@ -1,5 +1,21 @@
 # Changelog
 
+## [6.10.0](https://github.com/nmcassa/letterboxdpy/compare/v6.9.0...v6.10.0) (2026-12-26)
+
+
+### Features
+
+* **films:** add filters, pagination, count, and last_page ([#233](https://github.com/nmcassa/letterboxdpy/issues/233)) ([dc019d5](https://github.com/nmcassa/letterboxdpy/commit/dc019d5e99fcdc5ef160c8855efc5603bb6ac4cb))
+* **list:** add sort_by, pagination, and last_page support ([#232](https://github.com/nmcassa/letterboxdpy/issues/232)) ([d792bc8](https://github.com/nmcassa/letterboxdpy/commit/d792bc86e0cb89e0f7fa0a3524618cfaec78695f))
+* **reviews:** add page and max_pages pagination support ([#231](https://github.com/nmcassa/letterboxdpy/issues/231)) ([c4f6767](https://github.com/nmcassa/letterboxdpy/commit/c4f6767cb5030a0db9c19d78d441dc8123f1fee6))
+* **url:** add resolve_short_url, parse_films_url, from_url ([#228](https://github.com/nmcassa/letterboxdpy/issues/228)) ([b94abe4](https://github.com/nmcassa/letterboxdpy/commit/b94abe4a0159ba8a9ba0a6f79acf8219d8af6267))
+
+
+### Bug Fixes
+
+* **ci:** restrict release-please to upstream repository ([#229](https://github.com/nmcassa/letterboxdpy/issues/229)) ([c98acfd](https://github.com/nmcassa/letterboxdpy/commit/c98acfd36b85e6eefba606dbd3e4233c10dc83fc))
+* **url:** read list short url from data attributes ([#234](https://github.com/nmcassa/letterboxdpy/issues/234)) ([6554337](https://github.com/nmcassa/letterboxdpy/commit/6554337babd4bfe25a1635324e3054414e6ecbc5))
+
 ## [6.9.0](https://github.com/nmcassa/letterboxdpy/compare/v6.8.0...v6.9.0) (2026-12-26)
 
 
