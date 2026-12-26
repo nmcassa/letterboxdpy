@@ -4,6 +4,7 @@ from letterboxdpy.avatar import Avatar
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.exceptions import PageFetchError
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import NetworkPerson
 from letterboxdpy.utils.utils_url import get_page_url
 
 
@@ -13,16 +14,20 @@ class UserNetwork:
         self.following_url = f"{DOMAIN}/{self.username}/following/"
         self.followers_url = f"{DOMAIN}/{self.username}/followers/"
 
-    def get_following(self, page: int = 1, limit: int | None = None) -> dict:
+    def get_following(
+        self, page: int = 1, limit: int | None = None
+    ) -> dict[str, NetworkPerson]:
         return extract_network(self.username, "following", page=page, limit=limit)
 
-    def get_followers(self, page: int = 1, limit: int | None = None) -> dict:
+    def get_followers(
+        self, page: int = 1, limit: int | None = None
+    ) -> dict[str, NetworkPerson]:
         return extract_network(self.username, "followers", page=page, limit=limit)
 
 
 def extract_network(
     username: str, section: str, limit: int | None = None, page: int = 1
-) -> dict:
+) -> dict[str, NetworkPerson]:
     """
     Fetches the specified network section ('followers' or 'following') for the user.
     limit: Optional maximum number of pages to fetch.
@@ -43,9 +48,9 @@ def extract_network(
         except Exception as e:
             raise PageFetchError(f"Failed to fetch page {page_num}: {e}") from e
 
-    def extract_persons(dom) -> dict:
+    def extract_persons(dom) -> dict[str, NetworkPerson]:
         """Extracts persons from a DOM object and returns them as a dictionary."""
-        persons_dict = {}
+        persons_dict: dict[str, NetworkPerson] = {}
 
         # Find the member table
         member_table = dom.find("table", class_="member-table")
@@ -132,7 +137,7 @@ def extract_network(
 
         return persons_dict
 
-    users_list = {}
+    users_list: dict[str, NetworkPerson] = {}
     page_num = page
     fetched_count = 0
 

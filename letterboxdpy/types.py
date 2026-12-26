@@ -332,3 +332,35 @@ class UserReviewsResponse(TypedDict, total=False):
     reviews: dict[str, UserReviewItem]
     count: int
     last_page: int
+
+
+class AvatarData(TypedDict):
+    exists: bool
+    upscaled: bool
+    url: str
+
+
+class NetworkPerson(TypedDict):
+    username: str
+    name: str
+    url: str
+    avatar: AvatarData
+    followers: int | None
+    following: int | None
+    watched: int | None
+    lists: int | None
+    likes: int | None
+
+
+class UserTagItem(TypedDict):
+    name: str
+    title: str
+    slug: str | None
+    link: str
+    count: int
+    no: int
+
+
+class UserTagSection(TypedDict):
+    tags: dict[str, UserTagItem]
+    count: int
