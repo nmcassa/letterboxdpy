@@ -36,7 +36,7 @@ class Directory:
         return False
 
     @staticmethod
-    def list(path: str) -> list:
+    def list(path: str) -> list[str]:
         """List contents of directory."""
         if os.path.isdir(path):
             return os.listdir(path)
@@ -53,7 +53,7 @@ class Directory:
                 print(f"Directory found: {path}")
 
 
-def check_and_create_dirs(directories: list | str) -> None:
+def check_and_create_dirs(directories: list[str] | str) -> None:
     """Checks if directories exist, creates them if not."""
     if isinstance(directories, str):
         directories = [directories]

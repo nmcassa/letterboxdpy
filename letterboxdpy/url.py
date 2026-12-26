@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from letterboxdpy.constants.project import DOMAIN
+from letterboxdpy.constants.project import DEFAULT_IMPERSONATE, DOMAIN
 from letterboxdpy.core.scraper import Scraper
 
 if TYPE_CHECKING:
@@ -23,7 +23,7 @@ class FilmURL:
 
         # Use shared scraper session
         response = Scraper.instance().get(
-            url, headers=Scraper.headers, impersonate="chrome"
+            url, headers=Scraper.headers, impersonate=DEFAULT_IMPERSONATE
         )
         if response.status_code != 200:
             from letterboxdpy.core.exceptions import InvalidResponseError

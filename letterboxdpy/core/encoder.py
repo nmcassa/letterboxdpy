@@ -1,5 +1,6 @@
 from enum import Enum
 from json import JSONEncoder
+from typing import Any
 
 from letterboxdpy.core.exceptions import CustomEncoderError
 
@@ -11,7 +12,7 @@ class Encoder(JSONEncoder):
     .. logic to return the object's namespace dictionary.
     """
 
-    def default(self, o):
+    def default(self, o: Any) -> Any:
         if isinstance(o, Enum):
             return o.value
 
@@ -26,7 +27,7 @@ class Encoder(JSONEncoder):
 class SecretsEncoder(JSONEncoder):
     """JSON encoder that excludes specified attributes from the output."""
 
-    def __init__(self, secrets: list | None = None, **kwargs):
+    def __init__(self, secrets: list[str] | None = None, **kwargs: Any) -> None:
         if secrets is None:
             secrets = ["secrets"]
         if not isinstance(secrets, list):
@@ -39,7 +40,7 @@ class SecretsEncoder(JSONEncoder):
         self.secrets = set(secrets)
         super().__init__(**kwargs)
 
-    def default(self, o):
+    def default(self, o: Any) -> Any:
         """Encodes the object to JSON format excluding specified attributes."""
         if isinstance(o, Enum):
             return o.value
