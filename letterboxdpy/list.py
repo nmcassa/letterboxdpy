@@ -10,23 +10,26 @@ class List:
     """High-level interface for a public Letterboxd user list."""
 
     class ListPages:
-        def __init__(self, username: str, slug: str) -> None:
-            self.list = user_list.UserList(username, slug)
+        def __init__(
+            self, username: str, slug: str, sort_by: str | None = None
+        ) -> None:
+            self.list = user_list.UserList(username, slug, sort_by=sort_by)
 
     @classmethod
-    def from_url(cls, url: str) -> "List":
+    def from_url(cls, url: str, sort_by: str | None = None) -> "List":
         """Initialize List directly from a full Letterboxd list URL or boxd.it short URL."""
         from letterboxdpy.utils.utils_url import parse_list_url
 
         username, slug = parse_list_url(url)
-        return cls(username, slug)
+        return cls(username, slug, sort_by=sort_by)
 
-    def __init__(self, username: str, slug: str) -> None:
+    def __init__(self, username: str, slug: str, sort_by: str | None = None) -> None:
         assert re.match("^[A-Za-z0-9_]+$", username), "Invalid author"
 
         self.username = username.lower()
         self.slug = slug
-        self.pages = self.ListPages(self.username, self.slug)
+        self.pages = self.ListPages(self.username, self.slug, sort_by=sort_by)
+        self.sort_by = self.pages.list.sort_by
 
         # one line contents
         self.list_id = self.get_list_id()
@@ -34,6 +37,7 @@ class List:
         self.author = self.get_author()
         self.url = self.get_url()
         self.count = self.get_count()
+        self.last_page = self.get_last_page()
         self.date_created = self.get_date_created()
         self.date_updated = self.get_date_updated()
 
@@ -108,13 +112,24 @@ class List:
         """Fetch tags associated with this list."""
         return self.pages.list.get_tags()
 
-    def get_movies(self) -> dict[str, ListMovieItem]:
-        """Fetch all movies contained in this list."""
-        return self.pages.list.get_movies()
+    def get_movies(
+        self,
+        sort_by: str | None = None,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> dict[str, ListMovieItem]:
+        """Fetch movies contained in this list with optional sorting and pagination."""
+        return self.pages.list.get_movies(
+            sort_by=sort_by, page=page, max_pages=max_pages
+        )
 
     def get_count(self) -> int:
         """Return the total number of movies in this list."""
         return self.pages.list.get_count()
+
+    def get_last_page(self) -> int:
+        """Return the last page number for this list."""
+        return self.pages.list.get_last_page()
 
     def get_list_id(self) -> str | None:
         """Return the numeric Letterboxd list identifier."""

@@ -9,22 +9,30 @@ from letterboxdpy.utils.date_utils import DateUtils
 from letterboxdpy.utils.movies_extractor import extract_movies_from_vertical_list
 from letterboxdpy.utils.utils_parser import (
     get_body_content,
+    get_list_last_page,
     get_meta_content,
     get_movie_count_from_meta,
 )
-from letterboxdpy.utils.utils_url import get_page_url
+from letterboxdpy.utils.utils_url import (
+    apply_sort_by_to_url,
+    get_page_url,
+    normalize_sort_by,
+)
 
 
 class UserList:
     LIST_PATTERN = f"{DOMAIN}/%s/list/%s/"
     FILMS_PER_PAGE = 20 * 5
 
-    def __init__(self, username: str, slug: str) -> None:
+    def __init__(self, username: str, slug: str, sort_by: str | None = None) -> None:
         assert re.match("^[A-Za-z0-9_]+$", username), "Invalid author"
 
         self.username = username
         self.slug = slug
+        self.sort_by = normalize_sort_by(sort_by)
         self.url = self.LIST_PATTERN % (username, slug)
+        if self.sort_by:
+            self.url = apply_sort_by_to_url(self.url, self.sort_by)
         self.dom = parse_url(self.url)
 
     def __str__(self) -> str:
@@ -48,11 +56,28 @@ class UserList:
     def get_tags(self) -> list[str]:
         return extract_tags(self.dom)
 
-    def get_movies(self) -> dict[str, ListMovieItem]:
-        return extract_movies(self.url, self.FILMS_PER_PAGE)
+    def get_movies(
+        self,
+        sort_by: str | None = None,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> dict[str, ListMovieItem]:
+        target_sort = sort_by or self.sort_by
+        initial_dom = self.dom if target_sort == self.sort_by else None
+        return extract_movies(
+            self.url,
+            self.FILMS_PER_PAGE,
+            sort_by=target_sort,
+            page=page,
+            max_pages=max_pages,
+            initial_dom=initial_dom,
+        )
 
     def get_count(self) -> int:
         return extract_count(self.dom)
+
+    def get_last_page(self) -> int:
+        return get_list_last_page(self.dom, self.get_count())
 
     def get_list_id(self) -> str | None:
         return extract_list_id(self.dom)
@@ -112,20 +137,39 @@ def extract_count(dom) -> int:
 
 
 def extract_movies(
-    list_url: str, items_per_page: int = UserList.FILMS_PER_PAGE
+    list_url: str,
+    items_per_page: int = UserList.FILMS_PER_PAGE,
+    sort_by: str | None = None,
+    page: int | None = None,
+    max_pages: int | None = None,
+    initial_dom=None,
 ) -> dict[str, ListMovieItem]:
-    data: dict[str, ListMovieItem] = {}
+    if page is not None and page < 1:
+        raise ValueError("Page number must be >= 1")
+    if max_pages is not None and max_pages < 1:
+        raise ValueError("max_pages must be >= 1")
 
-    page = 1
+    target_url = apply_sort_by_to_url(list_url, sort_by) if sort_by else list_url
+
+    data: dict[str, ListMovieItem] = {}
+    current_page = page or 1
     while True:
-        dom = parse_url(get_page_url(list_url, page))
+        if current_page == 1 and initial_dom is not None:
+            dom = initial_dom
+        else:
+            dom = parse_url(get_page_url(target_url, current_page))
+
         movies = extract_movies_from_vertical_list(dom)
         data |= movies
 
-        if dom.select_one("a.next") is None:
+        if (
+            page is not None
+            or dom.select_one("a.next") is None
+            or (max_pages and current_page >= max_pages)
+        ):
             break
 
-        page += 1
+        current_page += 1
 
     return data
 

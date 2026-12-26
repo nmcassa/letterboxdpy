@@ -142,3 +142,37 @@ def normalize_letterboxd_url(url: str) -> str:
             path += "/"
 
     return urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment))
+
+
+def normalize_sort_by(sort_by: str | None) -> str | None:
+    """
+    Normalizes a sort_by string, stripping leading/trailing slashes and
+    removing redundant 'by/' prefixes. Returns None if empty or invalid.
+    """
+    if not sort_by or not isinstance(sort_by, str):
+        return None
+
+    cleaned = sort_by.strip().strip("/")
+    if cleaned.lower().startswith("by/"):
+        cleaned = cleaned[3:].strip("/")
+
+    return cleaned if cleaned else None
+
+
+def apply_sort_by_to_url(url: str, sort_by: str | None) -> str:
+    """
+    Applies or replaces a /by/{sort_by}/ segment in a Letterboxd URL.
+    Preserves trailing slashes, query parameters, and URL fragments.
+    """
+    sort_slug = normalize_sort_by(sort_by)
+    if not sort_slug:
+        return url
+
+    if "/by/" in url:
+        return re.sub(r"/by/[^/?#]+/?", f"/by/{sort_slug}/", url)
+
+    parts = urlsplit(url)
+    clean_path = parts.path.rstrip("/") + f"/by/{sort_slug}/"
+    return urlunsplit(
+        (parts.scheme, parts.netloc, clean_path, parts.query, parts.fragment)
+    )
