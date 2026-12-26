@@ -116,4 +116,6 @@ GitHub Actions automatically runs on every push and pull request against the `ma
 1. **Lint & Test:** Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).
 2. **Verify Docs:** Runs `mkdocs build --strict` to ensure zero broken links or documentation errors.
 3. **Deploy Docs:** Builds and deploys the site to GitHub Pages on every push to `main`.
+4. **Release Please:** Evaluates Conventional Commits on `main` and maintains a single Release PR that updates `pyproject.toml`, `.release-please-manifest.json`, and `CHANGELOG.md`.
+5. **Publish to PyPI:** Runs automatically via `workflow_call` when a Release PR is merged (or when a GitHub Release is published manually).
 
