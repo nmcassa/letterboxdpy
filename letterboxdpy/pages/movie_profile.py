@@ -8,6 +8,15 @@ from letterboxdpy.core.exceptions import (
     MovieNotFoundError,
 )
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import (
+    CastMember,
+    CrewMember,
+    MovieDetailItem,
+    MovieExtendedDetails,
+    MovieGenreItem,
+    MovieTrailer,
+    PopularReview,
+)
 from letterboxdpy.utils.utils_parser import extract_json_ld_script, get_meta_content
 
 
@@ -55,69 +64,69 @@ class MovieProfile:
     def get_id(self) -> str:
         return extract_movie_id(self.dom)
 
-    def get_title(self) -> str:
+    def get_title(self) -> str | None:
         return extract_movie_title(self.dom)
 
-    def get_original_title(self) -> str:
+    def get_original_title(self) -> str | None:
         return extract_movie_original_title(self.dom)
 
-    def get_runtime(self) -> int:
+    def get_runtime(self) -> int | None:
         return extract_movie_runtime(self.dom)
 
-    def get_rating(self) -> float:
+    def get_rating(self) -> float | None:
         return extract_movie_rating(self.dom, self.script)
 
-    def get_year(self) -> int:
+    def get_year(self) -> int | None:
         return extract_movie_year(self.dom, self.script)
 
-    def get_tmdb_link(self) -> str:
+    def get_tmdb_link(self) -> str | None:
         return extract_movie_tmdb_link(self.dom)
 
     def get_tmdb_id(self) -> str | None:
         return extract_movie_tmdb_id(self.dom)
 
-    def get_imdb_link(self) -> str:
+    def get_imdb_link(self) -> str | None:
         return extract_movie_imdb_link(self.dom)
 
     def get_imdb_id(self) -> str | None:
         return extract_movie_imdb_id(self.dom)
 
-    def get_poster(self) -> str:
+    def get_poster(self) -> str | None:
         return extract_movie_poster(self.script)
 
-    def get_banner(self) -> str:
+    def get_banner(self) -> str | None:
         return extract_movie_banner(self.dom)
 
-    def get_tagline(self) -> str:
+    def get_tagline(self) -> str | None:
         return extract_movie_tagline(self.dom)
 
     # long contents
-    def get_description(self) -> str:
+    def get_description(self) -> str | None:
         return extract_movie_description(self.dom)
 
-    def get_trailer(self) -> dict:
+    def get_trailer(self) -> MovieTrailer | None:
         return extract_movie_trailer(self.dom)
 
-    def get_alternative_titles(self) -> list:
+    def get_alternative_titles(self) -> list[str] | None:
         return extract_movie_alternative_titles(self.dom)
 
-    def get_details(self) -> list:
+    def get_details(self) -> list[MovieDetailItem]:
         return extract_movie_details(self.dom)
 
-    def get_extended_details(self) -> dict:
+    def get_extended_details(self) -> MovieExtendedDetails:
         """Get extended details (country, studio, language) from details page."""
         return extract_movie_extended_details(self.dom)
 
-    def get_genres(self) -> list:
+    def get_genres(self) -> list[MovieGenreItem]:
         return extract_movie_genres(self.dom, self.slug)
 
-    def get_cast(self) -> list:
+    def get_cast(self) -> list[CastMember]:
         return extract_movie_cast(self.dom)
 
-    def get_crew(self) -> dict:
+    def get_crew(self) -> dict[str, list[CrewMember]]:
         return extract_movie_crew(self.dom)
 
-    def get_popular_reviews(self) -> list:
+    def get_popular_reviews(self) -> list[PopularReview]:
         return extract_movie_popular_reviews(self.dom)
 
 
