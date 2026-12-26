@@ -86,7 +86,7 @@ class Movie:
         )
 
     def jsonify(self) -> dict:
-        return JsonFile.parse(self.__str__())
+        return JsonFile.parse(self.__str__()) or {}
 
     # PROFILE PAGE
     def get_url(self) -> str:

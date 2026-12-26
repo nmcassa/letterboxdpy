@@ -44,20 +44,19 @@ class MovieProfile:
             prefix = "" if slug.startswith(("tmdb/", "imdb/")) else "film/"
             self.url = f"{DOMAIN}/{prefix}{slug}/"
         else:
+            assert slug, "Provide slug, tmdb, or imdb to build Movie URL."
             self.url = slug
-
-        assert self.url, "Provide slug, tmdb, or imdb to build Movie URL."
 
         # 2. Fetch and Validate
         self.dom = parse_url(self.url)
 
         if get_meta_content(self.dom, property="og:type") != "video.movie":
-            raise MovieNotFoundError(slug, self.url)
+            raise MovieNotFoundError(str(slug), self.url)
 
         # 3. State Synchronization
-        self.url = getattr(self.dom, "final_url", self.url)
+        self.url: str = getattr(self.dom, "final_url", self.url)
         # Extract canonical slug if redirection happened, otherwise use identifier
-        self.slug = extract_path_segment(self.url, after="/film/") or slug
+        self.slug: str = extract_path_segment(self.url, after="/film/") or str(slug)
         self.script = extract_json_ld_script(self.dom)
 
     # one line contents
@@ -314,11 +313,11 @@ def extract_movie_details(dom):
     return details
 
 
-def extract_movie_extended_details(dom) -> dict:
+def extract_movie_extended_details(dom) -> MovieExtendedDetails:
     """Extract detailed movie information from details page."""
     dom_details = dom.find("div", {"id": ["tab-details"]})
 
-    data = {"country": [], "studio": [], "language": []}
+    data: MovieExtendedDetails = {"country": [], "studio": [], "language": []}
 
     if dom_details:
         for a in dom_details.find_all("a"):
@@ -397,7 +396,7 @@ def extract_movie_crew(dom):
     return crew
 
 
-def extract_movie_popular_reviews(dom) -> list:
+def extract_movie_popular_reviews(dom) -> list[PopularReview]:
     """Extract popular reviews from main movie page."""
     container_section = dom.find("section", {"class": ["film-reviews"]})
 
@@ -450,7 +449,7 @@ def extract_movie_popular_reviews(dom) -> list:
             return int(likes) if likes and likes.isdigit() else None
         return None
 
-    reviews = []
+    reviews: list[PopularReview] = []
     if container_section:
         article_elements = container_section.find_all(
             "article", {"class": ["production-viewing"]}
