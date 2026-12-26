@@ -10,7 +10,7 @@ We follow a structured branch workflow:
 - **`staging`**: Pre-release testing branch, merged from `develop`.
 - **`main`**: Production-ready release branch, tagged for PyPI releases.
 
-Please submit all pull requests to `main`.
+Please submit all pull requests to `main`. Pull requests are **squash-merged** using the validated PR title as the commit message on `main` so `release-please` always reads the exact Conventional Commit header.
 
 ## Development Setup
 
