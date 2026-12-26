@@ -30,6 +30,19 @@ To maintain clean and readable git logs, all commits must adhere to the followin
   - `perf:` for performance optimizations.
   - `test:` for adding or updating tests.
   - `ci:` for CI/CD workflow and tooling changes.
-  - `chore:` for dependency bumps, version updates, and maintenance.
+  - `chore:` for dependency bumps and maintenance.
+- **Examples Scope:** Use `chore(examples):` or `docs(examples):` instead of `feat:` for changes restricted to `examples/`, so they do not trigger a library version bump.
 - **No Emojis:** Do not use emojis in commit titles, commit messages, or pull request descriptions.
 - **Commit Body:** Place detailed technical rationale, bullet points, or issue references in the commit body after a blank line.
+
+## Releases & Versioning
+
+Releases and version bumps are automated with [release-please](https://github.com/googleapis/release-please) using Conventional Commits:
+
+- `fix:` triggers a **patch** bump (`x.y.Z`).
+- `feat:` triggers a **minor** bump (`x.Y.0`).
+- `feat!:` or a `BREAKING CHANGE:` footer triggers a **major** bump (`X.0.0`).
+- `perf:` is included in the changelog without forcing a bump on its own.
+- `docs:`, `style:`, `refactor:`, `test:`, `ci:`, and `chore:` do not bump the version and are hidden from the changelog.
+
+Pushes to `main` never publish directly to PyPI. Instead, `release-please` opens and maintains a single Release PR that updates `pyproject.toml`, `.release-please-manifest.json`, and `CHANGELOG.md`. Merging that PR creates the git tag and GitHub Release and triggers PyPI publishing automatically. Do not bump the version manually in feature or fix PRs.
