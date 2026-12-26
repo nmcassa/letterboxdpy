@@ -80,7 +80,7 @@ def extract_user_films(url: str) -> UserFilmsResponse:
 
         if len(movies) < FILMS_PER_PAGE:
             stats = calculate_statistics(movie_list["movies"])
-            movie_list.update(stats)
+            movie_list.update(stats)  # ty: ignore[invalid-argument-type]
             break
 
     return movie_list
@@ -117,7 +117,7 @@ def extract_movies_from_user_watched(dom, max=12 * 6) -> dict[str, UserFilmItem]
                 for cls in classes:
                     try:
                         rating_str = pattern(cls)
-                        if rating_str and rating_str.isdigit():
+                        if isinstance(rating_str, str) and rating_str.isdigit():
                             return int(rating_str) / 2.0
                     except (ValueError, IndexError, AttributeError):
                         continue
@@ -197,7 +197,7 @@ def extract_user_genre_info(username: str) -> dict[str, int]:
                 },
             )
             count = (
-                extract_number_from_text(data.next_sibling)
+                extract_number_from_text(str(data.next_sibling))
                 if data and data.next_sibling
                 else 0
             )

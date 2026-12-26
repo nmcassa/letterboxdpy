@@ -48,9 +48,10 @@ def extract_user_reviews(url: str) -> UserReviewsResponse:
 
         for log in logs:
             # Extract movie info using centralized logic
-            container = (
-                log.parent.find("div", {"class": "react-component"}) or log.parent.div
-            )
+            parent = log.parent
+            if parent is None:
+                continue
+            container = parent.find("div", {"class": "react-component"}) or parent.div
             movie_data = extract_movie_info(container)
 
             if not movie_data:
@@ -74,9 +75,11 @@ def extract_user_reviews(url: str) -> UserReviewsResponse:
                         release = int(span.text.strip())
                         break
 
-            log_id = log["data-object-id"].split(":")[-1]
+            log_id = str(log["data-object-id"]).split(":")[-1]
             # str ^^^--- log_id: unique id of the review.
-            log_link = DOMAIN + log.a["href"]
+            if log.a is None:
+                continue
+            log_link = DOMAIN + str(log.a["href"])
 
             log_no = log_link.split(slug)[-1]
             log_no = int(log_no.replace("/", "")) if log_no.count("/") == 2 else 0
@@ -91,18 +94,23 @@ def extract_user_reviews(url: str) -> UserReviewsResponse:
             review, spoiler = parse_review_text(log)
             # str ^^^--- review: the text content of the review.
             #            spoiler warning is checked to include or exclude the first paragraph.
-            date = log.find(
+            date_elem = log.find(
                 "span",
                 {
                     "class": ["date"],
                 },
             )
-            log_type = date.find_previous_sibling().text.strip()
+            if date_elem is None:
+                continue
+            prev_sibling = date_elem.find_previous_sibling()
+            if prev_sibling is None:
+                continue
+            log_type = prev_sibling.text.strip()
             # str   ^^^--- log_type: Types of logs, such as:
             #              'Rewatched': (in diary) review, watched and rewatched
             #              'Watched':   (in diary) review and watched
             #              'Added': (not in diary) review
-            date = parse_review_date(log_type, date)
+            date = parse_review_date(log_type, date_elem)
             # str ^^^--- date: the date of the review (ISO 8601 format).
             #             example: '2024-01-01T00:00:00.000000Z'
 

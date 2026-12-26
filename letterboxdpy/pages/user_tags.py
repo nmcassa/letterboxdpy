@@ -38,7 +38,7 @@ def extract_user_tags(url: str) -> dict[str, Any]:
             name = tag.a.text.strip()
             title = tag.a["title"]
             link = tag.a["href"]
-            slug = extract_path_segment(link, after="/tag/", before="/")
+            slug = extract_path_segment(link, after="/tag/", before="/") or ""
             count = extract_number_from_text(tag.span.text) if tag.span else 1
             return {
                 "name": name,
@@ -51,7 +51,7 @@ def extract_user_tags(url: str) -> dict[str, Any]:
 
         dom = fetch_dom()
         tags_ul = dom.find("ul", {"class": "tags-columns"})
-        data = {}
+        data: dict[str, UserTagItem] = {}
 
         if not tags_ul:
             return data
@@ -62,12 +62,13 @@ def extract_user_tags(url: str) -> dict[str, Any]:
             if "href" in tag.a.attrs:
                 tag_info = parse_tag(tag)
                 tag_info["no"] = index
-                data[tag_info["slug"]] = tag_info
+                if tag_info["slug"] is not None:
+                    data[tag_info["slug"]] = tag_info
                 index += 1
 
         return data
 
-    data = {}
+    data: dict[str, Any] = {}
     for page in PAGES:
         tags = extract_tags(page)
         data[page] = {"tags": tags, "count": len(tags)}

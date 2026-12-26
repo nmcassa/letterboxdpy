@@ -5,6 +5,7 @@ from letterboxdpy.constants.forms.favorites import FAVORITE_ATTRS
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.decorators import skip_if
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import AvatarData
 from letterboxdpy.utils.movies_extractor import extract_movie_info
 from letterboxdpy.utils.utils_parser import get_meta_content
 from letterboxdpy.utils.utils_transform import month_to_index
@@ -49,7 +50,7 @@ class UserProfile:
     def get_favorites(self) -> dict | None:
         return extract_favorites(self.dom)
 
-    def get_avatar(self) -> dict | None:
+    def get_avatar(self) -> AvatarData | None:
         return extract_avatar(self.dom)
 
     @skip_if("badge", (None, "pro"), default=None)
@@ -71,8 +72,11 @@ def extract_id(dom) -> int:
         # Alternative method using the report button data attribute
         button_report = dom.find("button", {"data-js-trigger": "report"})
         if button_report:
-            report_url = button_report["data-report-url"]
-            return int(extract_path_segment(report_url, after="person:", before="/"))
+            report_url = str(button_report["data-report-url"])
+            person_id = extract_path_segment(report_url, after="person:", before="/")
+            if person_id is None:
+                raise ValueError("User ID not found in report URL")
+            return int(person_id)
         else:
             # Fallback method using regex if button is not found
             pattern = r"/ajax/person:(\d+)/report-for"
@@ -266,7 +270,7 @@ def extract_favorites(dom) -> dict:
         raise RuntimeError("Failed to extract favorites from DOM") from e
 
 
-def extract_avatar(dom) -> dict | None:
+def extract_avatar(dom) -> AvatarData | None:
     """Extracts the user's avatar URL from the DOM and returns it."""
     try:
         elem_avatar = dom.find("div", {"class": ["profile-avatar"]})
@@ -308,7 +312,7 @@ def extract_backdrop(dom) -> dict | None:
 def extract_watchlist_recent(dom) -> dict:
     """Extracts recent watchlist items from the DOM, with error handling."""
 
-    def extract_movie_info_wrapper(item) -> dict:
+    def extract_movie_info_wrapper(item) -> dict | None:
         """Extracts movie information from a watchlist item."""
         movie_data = extract_movie_info(item)
         if not movie_data:

@@ -15,6 +15,14 @@ from letterboxdpy.pages import (
     user_tags,
     user_watchlist,
 )
+from letterboxdpy.types import (
+    AvatarData,
+    ListsCollection,
+    UserDiaryResponse,
+    UserFilmsResponse,
+    UserReviewsResponse,
+    WatchlistResponse,
+)
 from letterboxdpy.utils.utils_file import JsonFile
 
 
@@ -61,7 +69,7 @@ class User:
         )
 
     def jsonify(self) -> dict:
-        return JsonFile.parse(self.__str__())
+        return JsonFile.parse(self.__str__()) or {}
 
     def get_activity(self) -> dict:
         return self.pages.activity.get_activity()
@@ -77,7 +85,7 @@ class User:
         page: int | None = None,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return self.pages.diary.get_diary(
             year, month, day, page, fetch_runtime, max_workers
         )
@@ -87,7 +95,7 @@ class User:
         year: int = CURRENT_YEAR,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return self.pages.diary.get_year(
             year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -98,7 +106,7 @@ class User:
         month: int = CURRENT_MONTH,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return self.pages.diary.get_month(
             year, month, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -110,7 +118,7 @@ class User:
         day: int = CURRENT_DAY,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return self.pages.diary.get_day(
             year, month, day, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -125,13 +133,13 @@ class User:
             year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
 
-    def get_films(self) -> dict:
+    def get_films(self) -> UserFilmsResponse:
         return self.pages.films.get_films()
 
-    def get_films_by_rating(self, rating: float | int) -> dict:
+    def get_films_by_rating(self, rating: float | int) -> UserFilmsResponse:
         return self.pages.films.get_films_rated(rating)
 
-    def get_films_not_rated(self) -> dict:
+    def get_films_not_rated(self) -> UserFilmsResponse:
         return self.pages.films.get_films_not_rated()
 
     def get_genre_info(self) -> dict:
@@ -149,7 +157,7 @@ class User:
     def get_list(self, slug: str) -> LetterboxdList:
         return LetterboxdList(self.username, slug)
 
-    def get_lists(self) -> dict:
+    def get_lists(self) -> ListsCollection:
         return self.pages.lists.get_lists()
 
     def get_following(self, page: int = 1, limit: int | None = None) -> dict:
@@ -161,7 +169,7 @@ class User:
     def get_url(self) -> str:
         return self.pages.profile.url
 
-    def get_id(self) -> str:
+    def get_id(self) -> int:
         return self.pages.profile.get_id()
 
     def get_badge(self) -> str | None:
@@ -170,13 +178,13 @@ class User:
     def get_display_name(self) -> str:
         return self.pages.profile.get_display_name()
 
-    def get_bio(self) -> str:
+    def get_bio(self) -> str | None:
         return self.pages.profile.get_bio()
 
-    def get_location(self) -> str:
+    def get_location(self) -> str | None:
         return self.pages.profile.get_location()
 
-    def get_website(self) -> str:
+    def get_website(self) -> str | None:
         return self.pages.profile.get_website()
 
     def get_watchlist_length(self) -> int:
@@ -188,7 +196,7 @@ class User:
     def get_favorites(self) -> dict:
         return self.pages.profile.get_favorites()
 
-    def get_avatar(self) -> dict | None:
+    def get_avatar(self) -> AvatarData | None:
         return self.pages.profile.get_avatar()
 
     def get_backdrop(self) -> dict | None:
@@ -200,7 +208,7 @@ class User:
     def get_diary_recent(self) -> dict:
         return self.pages.profile.get_diary_recent()
 
-    def get_reviews(self) -> dict:
+    def get_reviews(self) -> UserReviewsResponse:
         return self.pages.reviews.get_reviews()
 
     def get_user_tags(self) -> dict:
@@ -212,7 +220,7 @@ class User:
     def get_watchlist_movies(self) -> dict:
         return self.pages.watchlist.get_movies()
 
-    def get_watchlist(self, filters: dict | None = None) -> dict:
+    def get_watchlist(self, filters: dict | None = None) -> WatchlistResponse:
         return self.pages.watchlist.get_watchlist(filters)
 
 

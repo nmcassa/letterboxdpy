@@ -2,6 +2,7 @@ import contextlib
 import json
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from functools import lru_cache
 
 from letterboxdpy.constants.project import (
@@ -11,7 +12,7 @@ from letterboxdpy.constants.project import (
     DOMAIN,
 )
 from letterboxdpy.core.scraper import parse_url
-from letterboxdpy.types import UserDiaryResponse
+from letterboxdpy.types import DiaryEntry, UserDiaryResponse
 from letterboxdpy.utils.date_utils import DateUtils
 from letterboxdpy.utils.utils_url import get_page_url
 
@@ -205,7 +206,7 @@ def extract_user_diary(
             # extract the headers class of the table to use as keys for the entries
             # ['month','day','film','released','rating','like','rewatch','review', actions']
             headers = [elem["class"][0].split("-")[-1] for elem in table.find_all("th")]
-            rows = dom.tbody.find_all("tr")
+            rows = dom.tbody.find_all("tr") if dom.tbody else []
 
             for row in rows:
                 # create a dictionary by mapping headers class
@@ -213,25 +214,27 @@ def extract_user_diary(
                 cols = dict(zip(headers, row.find_all("td"), strict=False))
 
                 # <tr class="diary-entry-row .." data-viewing-id="516951060" ..>
-                log_id = row["data-viewing-id"]
+                log_id = str(row["data-viewing-id"])
 
                 # day column (updated for new HTML structure)
-                if "daydate" in cols:
+                if "daydate" in cols and cols["daydate"].a:
                     date = DateUtils.to_iso(
                         dict(
                             zip(
                                 ["year", "month", "day"],
-                                map(int, cols["daydate"].a["href"].split("/")[-4:]),
+                                map(
+                                    int, str(cols["daydate"].a["href"]).split("/")[-4:]
+                                ),
                                 strict=False,
                             )
                         )
                     )
-                elif "day" in cols:  # fallback for old structure
+                elif "day" in cols and cols["day"].a:  # fallback for old structure
                     date = DateUtils.to_iso(
                         dict(
                             zip(
                                 ["year", "month", "day"],
-                                map(int, cols["day"].a["href"].split("/")[-4:]),
+                                map(int, str(cols["day"].a["href"]).split("/")[-4:]),
                                 strict=False,
                             )
                         )
@@ -248,17 +251,20 @@ def extract_user_diary(
 
                 name = extract_movie_name(react_div)
                 slug = react_div.get("data-item-slug") if react_div else None
-                id = None
+                id: str | None = None
                 if row.get("data-production-uid"):
-                    uid = row["data-production-uid"]
+                    uid = str(row["data-production-uid"])
                     id = uid.split(":")[-1] if ":" in uid else uid
                 elif react_div and "data-postered-identifier" in react_div.attrs:
                     with contextlib.suppress(Exception):
-                        identifier = json.loads(react_div["data-postered-identifier"])
+                        identifier = json.loads(
+                            str(react_div["data-postered-identifier"])
+                        )
                         uid = identifier.get("uid", "")
                         id = uid.split(":")[-1] if ":" in uid else uid
                 elif react_div:
-                    id = react_div.get("data-film-id")
+                    raw_id = react_div.get("data-film-id")
+                    id = str(raw_id) if raw_id else None
                 # released column (updated for new HTML structure)
                 if "releaseyear" in cols:
                     release = cols["releaseyear"].text.strip()
@@ -270,10 +276,14 @@ def extract_user_diary(
                 # rewatch column
                 rewatched = "icon-status-off" not in cols["rewatch"]["class"]
                 # rating column
-                rating = cols["rating"].span
-                is_rating = "rated-" in "".join(rating["class"])
+                rating_span = cols["rating"].span
+                is_rating = bool(rating_span) and "rated-" in "".join(
+                    rating_span["class"]
+                )
                 rating = (
-                    int(rating["class"][-1].split("-")[-1]) / 2.0 if is_rating else None
+                    int(rating_span["class"][-1].split("-")[-1]) / 2.0
+                    if is_rating and rating_span
+                    else None
                 )
                 # like column
                 liked = bool(cols["like"].find("span", attrs={"class": "icon-liked"}))
@@ -288,15 +298,15 @@ def extract_user_diary(
                 release = actions["ddata-film-release-year"] # !released col
                 """
                 # runtime from actions (handle missing attribute)
-                runtime = actions.get("data-film-run-time") or actions.get(
+                runtime_raw = actions.get("data-film-run-time") or actions.get(
                     "data-film-runtime"
                 )
-                runtime = int(runtime) if runtime else None
+                runtime = int(str(runtime_raw)) if runtime_raw else None
 
                 # create entry
-                entry = {
+                entry: DiaryEntry = {
                     "name": name,
-                    "slug": slug,
+                    "slug": str(slug) if slug is not None else None,
                     "id": id,
                     "release": release,
                     "runtime": runtime,
@@ -355,7 +365,7 @@ def extract_user_wrapped(
         max_workers (int, optional): Max threads for parallel runtime fetching.
     """
 
-    def retrieve_diary() -> dict:
+    def retrieve_diary() -> UserDiaryResponse:
         """Retrieves the diary for the given user and year."""
         try:
             diary = extract_user_diary(
@@ -371,15 +381,14 @@ def extract_user_wrapped(
         return diary
 
     def update_counters(
-        date_info: str, day_counter: dict, month_counter: dict
+        date_info: datetime, day_counter: dict, month_counter: dict
     ) -> tuple:
         """Updates the day and month counters based on the watched date."""
-        dt = DateUtils.parse_letterboxd_date(date_info)
-        day_counter[dt.isoweekday()] += 1
-        month_counter[dt.month] += 1
+        day_counter[date_info.isoweekday()] += 1
+        month_counter[date_info.month] += 1
         return day_counter, month_counter
 
-    def process_entry(data: dict, total_runtime: int, total_review: int) -> tuple:
+    def process_entry(data: DiaryEntry, total_runtime: int, total_review: int) -> tuple:
         """Processes a diary entry and returns updated runtime and review counts."""
         reviewed = data["actions"]["reviewed"]
         total_review += 1 if reviewed else 0
@@ -388,7 +397,7 @@ def extract_user_wrapped(
         return total_runtime, total_review
 
     def update_milestones(
-        entry_no: int, log_id: str, data: dict, milestones: dict
+        entry_no: int, log_id: str, data: DiaryEntry, milestones: dict
     ) -> dict:
         """Updates milestones every 50 entries."""
         if entry_no % 50 == 0:
@@ -396,8 +405,11 @@ def extract_user_wrapped(
         return milestones
 
     def update_watched_entries(
-        log_id: str, data: dict, first_watched: dict, last_watched: dict
-    ) -> tuple:
+        log_id: str,
+        data: DiaryEntry,
+        first_watched: dict | None,
+        last_watched: dict | None,
+    ) -> tuple[dict | None, dict | None]:
         """Tracks the first and last watched entries."""
         if not last_watched:
             last_watched = {log_id: data}
@@ -413,15 +425,15 @@ def extract_user_wrapped(
     days = {}.fromkeys(range(1, 8), 0)  # 7 days (1=Monday, 7=Sunday)
     total_review = 0
     total_runtime = 0
-    first_watched = None
-    last_watched = None
+    first_watched: dict | None = None
+    last_watched: dict | None = None
 
     no = 0
     for log_id, data in diary["entries"].items():
         watched_date_str = data["date"]
         watched_date = DateUtils.parse_letterboxd_date(watched_date_str)
 
-        if watched_date.year == year:
+        if watched_date and watched_date.year == year:
             no += 1
 
             movies[log_id] = data
