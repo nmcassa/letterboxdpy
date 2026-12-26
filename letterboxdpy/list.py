@@ -13,6 +13,14 @@ class List:
         def __init__(self, username: str, slug: str) -> None:
             self.list = user_list.UserList(username, slug)
 
+    @classmethod
+    def from_url(cls, url: str) -> "List":
+        """Initialize List directly from a full Letterboxd list URL or boxd.it short URL."""
+        from letterboxdpy.utils.utils_url import parse_list_url
+
+        username, slug = parse_list_url(url)
+        return cls(username, slug)
+
     def __init__(self, username: str, slug: str) -> None:
         assert re.match("^[A-Za-z0-9_]+$", username), "Invalid author"
 
