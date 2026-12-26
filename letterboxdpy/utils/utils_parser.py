@@ -49,7 +49,7 @@ def parse_iso_date(iso_date_str: str) -> str:
     Parses an ISO 8601 formatted date string and returns a consistent ISO format.
     Example: '2025-01-01T00:00:00Z' -> '2025-01-01T00:00:00.000000Z'
     """
-    return DateUtils.to_iso(iso_date_str)
+    return DateUtils._parse_date_string(iso_date_str).strftime(DateUtils.ISO_FORMAT)
 
 
 def parse_written_date(written_date_str: str) -> str:
@@ -61,7 +61,7 @@ def parse_written_date(written_date_str: str) -> str:
             "month": month_to_index(date_parts[1]),
             "day": int(date_parts[0]),
         }
-        return DateUtils.to_iso(date_dict)
+        return DateUtils.dict_to_iso(date_dict)
     except (IndexError, ValueError) as e:
         raise ValueError(f"Error parsing written date format: {e}") from e
 
@@ -72,7 +72,9 @@ def parse_review_date(
 ) -> str:
     """Parses the review date based on log type and returns ISO string."""
     if review_log_type == "Added":
-        return parse_iso_date(review_date.time["datetime"])
+        if review_date.time is None:
+            raise ValueError("Missing time element for review date")
+        return parse_iso_date(str(review_date.time["datetime"]))
     return parse_written_date(review_date.text)
 
 
@@ -121,7 +123,7 @@ def get_body_content(dom, attribute: str) -> str | None:
         return None
 
 
-def get_movie_count_from_meta(dom, default=None) -> int:
+def get_movie_count_from_meta(dom, default: int | None = None) -> int | None:
     """Get the number of movies from list page meta description."""
     try:
         meta_description = get_meta_content(dom, name="description")
@@ -149,7 +151,9 @@ def get_list_last_page(dom, default=None) -> int:
         return default or 1
 
 
-def get_list_short_url(dom, domain=DOMAIN_SHORT, default=None) -> str:
+def get_list_short_url(
+    dom, domain: str = DOMAIN_SHORT, default: str | None = None
+) -> str | None:
     """
     Get the short URL of the list from input field.
 

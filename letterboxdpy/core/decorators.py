@@ -111,7 +111,9 @@ def skip_if(target, match=_DEFAULT_MATCH, default=None):
 
                 if has_match:
                     should_skip = (
-                        val in match_container if is_container else (val == match)
+                        val in match_container
+                        if match_container is not None
+                        else (val == match)
                     )
                 else:
                     should_skip = bool(val)
@@ -135,6 +137,6 @@ if __name__ == "__main__":
 
     try:
         printint(1)
-        printint("2")  # type: ignore
+        printint("2")
     except AssertionError as e:
         print(e)

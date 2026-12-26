@@ -40,7 +40,7 @@ class Members:
             avatars = tables[0].find_all("a", {"class": ["avatar -a40"]})
 
             for avatar in avatars:
-                user_url = avatar["href"]
+                user_url = str(avatar["href"])
                 user_name = user_url.replace("/", "")
                 data.append(user_name)
 

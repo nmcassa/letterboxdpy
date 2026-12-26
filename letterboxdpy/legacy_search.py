@@ -177,16 +177,16 @@ class Search:
                         break
                 else:
                     # Check if <li> contains child with specific class (e.g., div.film-poster)
-                    keys = result_types[r_type][1][-1]
+                    second = result_types[r_type][1]
+                    if not isinstance(second, list):
+                        continue
+                    keys = second[-1]
                     child_elem = item.find(
                         attrs={"class": lambda x, k=keys: x and k in x}
                     )
                     if child_elem:
                         item_type = r_type
                         break
-
-                if item_type:
-                    break
 
             # Parse the result content based on detected type
             result = self.parse_result(item, item_type)
@@ -543,7 +543,7 @@ class Search:
 # -- FUNCTIONS --
 
 
-def get_film_slug_from_title(title: str) -> str:
+def get_film_slug_from_title(title: str) -> str | None:
     """
     Helper function to get a film's slug from its title.
     Uses film search to find the best match and returns the slug of the first result.
