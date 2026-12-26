@@ -1,4 +1,4 @@
-# Settings API
+# API Reference: Settings
 
 ::: letterboxdpy.account.settings.UserSettings
     options:

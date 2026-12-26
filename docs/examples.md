@@ -181,8 +181,8 @@ python examples/search_and_export_lists.py "Cyberpunk" 5
 
 ## Interactive Account Management
 
-> [!NOTE]
-> Account management tools require an active Letterboxd session. Generate a `cookies.json` using `UserSession.login()` or export browser cookies before running these scripts.
+!!! note
+    Account management tools require an active Letterboxd session. Generate a `cookies.json` using `UserSession.login()` or export browser cookies before running these scripts.
 
 ### Profile and Favorites Editor (`profile_editor.py`)
 

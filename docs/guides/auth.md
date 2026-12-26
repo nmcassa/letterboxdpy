@@ -30,9 +30,9 @@ sequenceDiagram
     App->>LB: Authenticated Requests
 ```
 
-> [!WARNING]
-> Keep your `.cookie/` directory private. Never commit session files to version control repositories.
-> Ensure `.cookie/` is listed in your `.gitignore`. On POSIX systems, `letterboxdpy` automatically enforces `chmod 600`.
+!!! warning
+    Keep your `.cookie/` directory private. Never commit session files to version control repositories.
+    Ensure `.cookie/` is listed in your `.gitignore`. On POSIX systems, `letterboxdpy` automatically enforces `chmod 600`.
 
 ---
 
@@ -141,7 +141,10 @@ Handle authentication exceptions cleanly:
 
 ```python
 from letterboxdpy.auth import UserSession
-from letterboxdpy.core.exceptions import LoginFailedError, MissingCredentialsError
+from letterboxdpy.core.exceptions import (
+    LoginFailedError,
+    MissingCredentialsError,
+)
 
 try:
     session = UserSession.login("invalid_user", "wrong_password")
@@ -156,5 +159,6 @@ except MissingCredentialsError:
 ## API Reference
 
 For detailed function definitions, see:
+
 - [Authentication API Reference](../api/auth.md)
 - [Settings API Reference](../api/settings.md)

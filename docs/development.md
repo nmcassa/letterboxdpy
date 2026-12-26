@@ -6,7 +6,7 @@ This guide covers setting up your development environment, running tests, lintin
 
 ## Environment Setup
 
-`letterboxdpy` requires **Python 3.10 or higher** and uses [uv](https://docs.astral.sh/uv/getting-started/installation/) for its development environment.
+`letterboxdpy` requires **Python 3.10 or higher** and uses [uv](https://docs.astral.sh/uv/getting-started/installation/) with the `uv_build` backend for packaging and dependency management.
 
 Clone the repository and install all development dependencies:
 
@@ -33,6 +33,14 @@ uv run ruff check --fix .
 
 # Format code
 uv run ruff format .
+```
+
+### Type Checking (`ty`)
+
+`letterboxdpy` ships a PEP 561 `py.typed` marker and `TypedDict` definitions in `letterboxdpy/types.py`. CI verifies the entire package with Astral's [ty](https://docs.astral.sh/ty/) type checker:
+
+```bash
+uv run --with ty ty check letterboxdpy/
 ```
 
 ---
@@ -63,8 +71,8 @@ uv run pytest -m smoke
 uv run pytest -m "smoke or not smoke"
 ```
 
-> [!NOTE]
-> Tests that require an authenticated Letterboxd session (e.g. `test_auth.py`) are automatically skipped if no valid `.cookie` file is present. This ensures the suite runs cleanly in CI environments without credentials.
+!!! note
+    Tests that require an authenticated Letterboxd session (e.g. `test_auth.py`) are automatically skipped if no valid `.cookie` file is present. This ensures the suite runs cleanly in CI environments without credentials.
 
 ---
 
@@ -114,7 +122,7 @@ uv run pre-commit run --all-files
 GitHub Actions automatically runs on every push and pull request against the `main` branch:
 
 1. **PR Title Check:** Validates that pull request titles follow the Conventional Commits specification.
-2. **Lint & Test:** Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).
+2. **Lint, Type Check & Test:** Validates formatting with Ruff, runs `ty check letterboxdpy/` across all modules, and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).
 3. **Verify Docs:** Runs `mkdocs build --strict` to ensure zero broken links or documentation errors.
 4. **Deploy Docs:** Builds and deploys the site to GitHub Pages on every push to `main`.
 5. **Release Please:** Evaluates Conventional Commits on `main` and maintains a single Release PR that updates `pyproject.toml`, `.release-please-manifest.json`, and `CHANGELOG.md`.

@@ -113,5 +113,6 @@ user = User("bugracoskun")
 ## API Reference
 
 For detailed class definitions, see:
+
 - [Watchlist API Reference](../api/watchlist.md)
 - [User API Reference](../api/user.md)
