@@ -28,6 +28,8 @@ def is_short_url(url) -> bool:
     this function checks if the URL is a short URL or not,
     and returns a boolean value as the result.
     """
+    if not isinstance(url, str):
+        return False
     return any(prot + DOMAIN_SHORT in url for prot in URL_PROTOCOLS)
 
 

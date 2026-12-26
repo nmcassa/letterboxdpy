@@ -241,6 +241,30 @@ class TestShortAndFilmsUrlHelpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_films_url("https://letterboxd.com/film/dune/")
 
+    def test_is_short_url_handles_non_string(self):
+        from letterboxdpy.utils.utils_url import is_short_url
+
+        self.assertFalse(is_short_url(None))
+        self.assertFalse(is_short_url(123))
+        self.assertTrue(is_short_url("https://boxd.it/8HjM"))
+
+    def test_get_list_short_url_data_attr_and_legacy_input(self):
+        from bs4 import BeautifulSoup
+
+        from letterboxdpy.utils.utils_parser import get_list_short_url
+
+        modern_dom = BeautifulSoup(
+            '<section id="userpanel" data-list-boxdit-url="https://boxd.it/8HjM"></section>',
+            "html.parser",
+        )
+        self.assertEqual(get_list_short_url(modern_dom), "https://boxd.it/8HjM")
+
+        legacy_dom = BeautifulSoup(
+            '<input type="text" value="https://boxd.it/8HjM">',
+            "html.parser",
+        )
+        self.assertEqual(get_list_short_url(legacy_dom), "https://boxd.it/8HjM")
+
 
 if __name__ == "__main__":
     unittest.main()
