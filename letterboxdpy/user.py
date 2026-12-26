@@ -228,9 +228,13 @@ class User:
     def get_diary_recent(self) -> dict:
         return self.pages.profile.get_diary_recent()
 
-    def get_reviews(self) -> UserReviewsResponse:
-        """Fetch all written reviews by this user."""
-        return self.pages.reviews.get_reviews()
+    def get_reviews(
+        self,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> UserReviewsResponse:
+        """Fetch written reviews by this user with optional pagination."""
+        return self.pages.reviews.get_reviews(page=page, max_pages=max_pages)
 
     def get_user_tags(self) -> dict:
         return self.pages.tags.get_user_tags()

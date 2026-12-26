@@ -15,23 +15,40 @@ class UserReviews:
         self.username = username
         self.url = f"{DOMAIN}/{self.username}/films/reviews/"
 
-    def get_reviews(self) -> UserReviewsResponse:
-        return extract_user_reviews(self.url)
+    def get_reviews(
+        self,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> UserReviewsResponse:
+        return extract_user_reviews(self.url, page=page, max_pages=max_pages)
 
 
-def extract_user_reviews(url: str) -> UserReviewsResponse:
+def _validate_pagination(page: int | None, max_pages: int | None) -> None:
+    """Validate optional pagination bounds."""
+    if page is not None and page < 1:
+        raise ValueError("page must be >= 1")
+    if max_pages is not None and max_pages < 1:
+        raise ValueError("max_pages must be >= 1")
+
+
+def extract_user_reviews(
+    url: str,
+    page: int | None = None,
+    max_pages: int | None = None,
+) -> UserReviewsResponse:
     """
     Returns a dictionary containing user reviews. The keys are unique log IDs,
     and each value is a dictionary with details about the review,
     including movie information, review type, rating, review content, date (ISO string), etc.
     """
+    _validate_pagination(page, max_pages)
+
     LOGS_PER_PAGE = 12
 
-    page = 0
+    current_page = page or 1
     data: UserReviewsResponse = {"reviews": {}}
     while True:
-        page += 1
-        dom = parse_url(get_page_url(url, page))
+        dom = parse_url(get_page_url(url, current_page))
 
         container = dom.find("div", {"class": ["viewing-list"]})
 
@@ -130,12 +147,17 @@ def extract_user_reviews(url: str) -> UserReviewsResponse:
                 "rating": rating,
                 "review": {"content": review, "spoiler": spoiler},
                 "date": date,
-                "page": page,
+                "page": current_page,
             }
 
-        if len(logs) < LOGS_PER_PAGE:
-            data["count"] = len(data["reviews"])
-            data["last_page"] = page
+        if (
+            page is not None
+            or len(logs) < LOGS_PER_PAGE
+            or (max_pages and current_page >= max_pages)
+        ):
             break
+        current_page += 1
 
+    data["count"] = len(data["reviews"])
+    data["last_page"] = current_page
     return data
