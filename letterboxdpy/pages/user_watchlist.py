@@ -98,8 +98,7 @@ def extract_watchlist(username: str, filters: dict | None = None) -> WatchlistRe
         movies_on_page = extract_movies_from_vertical_list(dom)
 
         for movie_id, movie_data in movies_on_page.items():
-            movie_data.update({"page": page, "no": no})
-            data["data"][movie_id] = movie_data
+            data["data"][movie_id] = {**movie_data, "page": page, "no": no}
             no += 1
 
         if len(movies_on_page) < FILMS_PER_PAGE:
