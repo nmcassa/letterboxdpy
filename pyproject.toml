@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "letterboxdpy"
-version = "6.9.0"
+version = "6.10.0"
 description = "A letterboxd webscraper"
 readme = "README.md"
 license = "MIT"
