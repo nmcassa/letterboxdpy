@@ -6,6 +6,7 @@ Extracts watchlist data by scraping Letterboxd HTML pages.
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
 from letterboxdpy.pages.user_list import extract_movies
+from letterboxdpy.types import ListMovieItem, WatchlistResponse
 from letterboxdpy.utils.movies_extractor import (
     extract_movies_from_vertical_list,
 )
@@ -28,10 +29,10 @@ class UserWatchlist:
     def get_count(self) -> int:
         return extract_count(self.url)
 
-    def get_movies(self) -> dict:
+    def get_movies(self) -> dict[str, ListMovieItem]:
         return extract_movies(self.url, self.FILMS_PER_PAGE)
 
-    def get_watchlist(self, filters: dict | None = None) -> dict:
+    def get_watchlist(self, filters: dict | None = None) -> WatchlistResponse:
         return extract_watchlist(self.username, filters)
 
 
@@ -41,7 +42,7 @@ def extract_count(url: str) -> int:
 
     watchlist_div = dom.find("div", class_="s-watchlist-content")
     if watchlist_div and "data-num-entries" in watchlist_div.attrs:
-        return int(watchlist_div["data-num-entries"])
+        return int(str(watchlist_div["data-num-entries"]))
 
     count_span = dom.find("span", class_="js-watchlist-count")
 
@@ -52,7 +53,7 @@ def extract_count(url: str) -> int:
     raise ValueError("Watchlist count could not be extracted from DOM")
 
 
-def extract_watchlist(username: str, filters: dict | None = None) -> dict:
+def extract_watchlist(username: str, filters: dict | None = None) -> WatchlistResponse:
     """
     Extracts a user's watchlist from the platform.
 
@@ -69,7 +70,7 @@ def extract_watchlist(username: str, filters: dict | None = None) -> dict:
         - /decade/1990s/genre/action+-drama/
           ^^---> {'decade':'1990s','genre':['action','-drama']}
     """
-    data = {
+    data: WatchlistResponse = {
         "available": False,
         "count": 0,
         "last_page": None,

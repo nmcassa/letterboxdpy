@@ -200,3 +200,16 @@ class ListMetaData(TypedDict):
     list_id: str | None
     is_available: bool
     error: str | None
+
+
+class WatchlistMovieItem(ListMovieItem):
+    page: int
+    no: int
+
+
+class WatchlistResponse(TypedDict):
+    available: bool
+    count: int
+    last_page: int | None
+    filters: dict[str, Any] | None
+    data: dict[str, WatchlistMovieItem]
