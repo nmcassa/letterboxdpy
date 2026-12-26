@@ -1,4 +1,4 @@
-from letterboxdpy.constants.project import DOMAIN
+from letterboxdpy.constants.project import DOMAIN, VALID_RATINGS
 from letterboxdpy.core.scraper import parse_url
 from letterboxdpy.types import MovieReviewsByRatingResponse, MovieReviewsResponse
 from letterboxdpy.utils.utils_url import get_page_url
@@ -30,9 +30,13 @@ class MovieReviews:
         url = f"{self.url}by/activity/"
         return extract_movie_reviews(url, page=page, max_pages=max_pages)
 
-    def get_reviews_by_rating(self, rating: float) -> MovieReviewsByRatingResponse:
-        """Get reviews filtered by rating."""
-        return extract_movie_reviews_by_rating(self.url, rating)
+    def get_reviews_by_rating(
+        self, rating: float, page: int | None = None, max_pages: int | None = 1
+    ) -> MovieReviewsByRatingResponse:
+        """Get reviews filtered by rating (defaults to 1 page)."""
+        return extract_movie_reviews_by_rating(
+            self.url, rating, page=page, max_pages=max_pages
+        )
 
 
 def extract_movie_reviews(
@@ -134,7 +138,19 @@ def extract_movie_reviews(
 
 
 def extract_movie_reviews_by_rating(
-    url: str, rating: float
+    url: str, rating: float, page: int | None = None, max_pages: int | None = 1
 ) -> MovieReviewsByRatingResponse:
     """Extract reviews filtered by rating for a movie."""
-    return {"available": False, "count": 0, "rating": rating, "reviews": []}
+    if rating not in VALID_RATINGS:
+        raise ValueError(f"Invalid rating: {rating}. Must be one of {VALID_RATINGS}")
+
+    rating_slug = str(int(rating)) if float(rating).is_integer() else str(rating)
+    rated_url = f"{url.rstrip('/')}/rated/{rating_slug}/by/added/"
+    extracted = extract_movie_reviews(rated_url, page=page, max_pages=max_pages)
+    reviews = list(extracted["reviews"].values())
+    return {
+        "available": len(reviews) > 0,
+        "count": len(reviews),
+        "rating": rating,
+        "reviews": reviews,
+    }

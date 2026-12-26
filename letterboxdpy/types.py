@@ -262,7 +262,7 @@ class MovieReviewsByRatingResponse(TypedDict):
     available: bool
     count: int
     rating: float
-    reviews: list[Any]
+    reviews: list[MovieReviewItem]
 
 
 class UserFilmItem(ListMovieItem):
