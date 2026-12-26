@@ -1,6 +1,7 @@
 """Date utilities for consistent ISO 8601 format across letterboxdpy."""
 
 from datetime import datetime
+from typing import Any
 
 from fastfingertips.datetime_utils import parse_datetime
 
@@ -18,7 +19,7 @@ class DateUtils:
     ISO_FORMAT_NO_MICROSECONDS = "%Y-%m-%dT%H:%M:%SZ"
 
     @staticmethod
-    def parse_letterboxd_date(date_input) -> datetime | None:
+    def parse_letterboxd_date(date_input: Any) -> datetime | None:
         """Parse various date formats into datetime object."""
         if date_input is None:
             return None
@@ -31,13 +32,17 @@ class DateUtils:
         raise InvalidDateFormatError(f"Unsupported date format: {type(date_input)}")
 
     @staticmethod
-    def _parse_date_dict(date_dict: dict) -> datetime:
+    def _parse_date_dict(date_dict: dict[str, Any]) -> datetime:
         """Parse date dictionary format."""
         year = date_dict.get("year")
         month = date_dict.get("month")
         day = date_dict.get("day")
 
-        if not all(isinstance(x, int) and x is not None for x in [year, month, day]):
+        if (
+            not isinstance(year, int)
+            or not isinstance(month, int)
+            or not isinstance(day, int)
+        ):
             raise InvalidDateFormatError("Invalid date dictionary")
         if not (1 <= month <= 12) or not (1 <= day <= 31):
             raise InvalidDateFormatError("Invalid date values")
@@ -64,19 +69,19 @@ class DateUtils:
         return date_obj.strftime(DateUtils.ISO_FORMAT)
 
     @staticmethod
-    def dict_to_iso(date_dict: dict) -> str:
+    def dict_to_iso(date_dict: dict[str, Any]) -> str:
         """Convert date dictionary to ISO format string."""
         date_obj = DateUtils._parse_date_dict(date_dict)
-        return DateUtils.format_to_iso(date_obj)
+        return date_obj.strftime(DateUtils.ISO_FORMAT)
 
     @staticmethod
-    def iso_to_dict(iso_string: str) -> dict:
+    def iso_to_dict(iso_string: str) -> dict[str, int]:
         """Convert ISO string to date dictionary."""
         date_obj = DateUtils._parse_date_string(iso_string)
         return {"year": date_obj.year, "month": date_obj.month, "day": date_obj.day}
 
     @staticmethod
-    def to_iso(date_input) -> str | None:
+    def to_iso(date_input: Any) -> str | None:
         """Convert any date format to ISO string."""
         date_obj = DateUtils.parse_letterboxd_date(date_input)
         return DateUtils.format_to_iso(date_obj)
@@ -90,4 +95,7 @@ def parse_activity_datetime(date_string: str) -> datetime:
 
 def build_time_data(date_obj: datetime) -> str:
     """Build ISO timestamp string (backward compatibility)."""
-    return DateUtils.format_to_iso(date_obj)
+    iso = DateUtils.format_to_iso(date_obj)
+    if iso is None:
+        raise InvalidDateFormatError("Expected datetime object, got None")
+    return iso
