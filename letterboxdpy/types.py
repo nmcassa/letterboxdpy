@@ -1,6 +1,6 @@
 """TypedDict definitions for structured return values."""
 
-from typing import TypedDict
+from typing import Any, Literal, TypedDict
 
 
 class MovieTrailer(TypedDict):
@@ -53,3 +53,134 @@ class PopularReview(TypedDict):
     link: str | None
     rating: float | None
     review: str | None
+
+
+class SearchResultDirector(TypedDict):
+    name: str
+    slug: str
+    url: str
+
+
+class SearchOwner(TypedDict):
+    username: str | None
+    display_name: str
+    url: str
+
+
+class SearchMovieSummary(TypedDict):
+    title: str
+    url: str
+    slug: str
+    year: int | None
+
+
+class SearchAuthor(TypedDict):
+    url: str
+    name: str
+
+
+class SearchPopularMovie(TypedDict):
+    url: str
+    title: str
+
+
+class SearchFilmResult(TypedDict):
+    type: Literal["film"]
+    slug: str
+    title: str
+    year: int | None
+    url: str
+    directors: list[SearchResultDirector] | None
+
+
+class SearchReviewResult(TypedDict):
+    type: Literal["review"]
+    url: str
+    rating: float | None
+    liked: bool
+    likes: int | None
+    text: str
+    full_text: bool
+    owner: SearchOwner
+    movie: SearchMovieSummary
+
+
+class SearchListResult(TypedDict):
+    type: Literal["list"]
+    url: str
+    slug: str
+    title: str
+    films: int | None
+    likes: int
+    comments: int
+    text: str | None
+    owner: SearchOwner
+
+
+class SearchStoryResult(TypedDict):
+    type: Literal["story"]
+    url: str
+    title: str
+    description: str | None
+    author: SearchAuthor
+
+
+class SearchCastCrewResult(TypedDict):
+    type: str
+    name: str
+    slug: str
+    url: str
+    popular_movies: list[SearchPopularMovie]
+
+
+class SearchMemberResult(TypedDict):
+    type: Literal["member"]
+    url: str
+    username: str
+    display_name: str
+    badge: str | None
+    avatar: dict[str, Any]
+
+
+class SearchTagResult(TypedDict):
+    type: Literal["tag"]
+    tag: str
+    url: str
+
+
+class SearchArticleResult(TypedDict):
+    type: Literal["article"]
+    url: str
+    slug: str
+    date: str | None
+    title: str
+    teaser: str
+    author: SearchAuthor
+
+
+class SearchEpisodeResult(TypedDict):
+    type: Literal["episode"]
+    url: str
+    title: str
+
+
+SearchResultItem = (
+    SearchFilmResult
+    | SearchReviewResult
+    | SearchListResult
+    | SearchStoryResult
+    | SearchCastCrewResult
+    | SearchMemberResult
+    | SearchTagResult
+    | SearchArticleResult
+    | SearchEpisodeResult
+)
+
+
+class SearchResponse(TypedDict):
+    available: bool
+    query: str
+    filter: str
+    end_page: int
+    count: int
+    results: list[dict[str, Any]]

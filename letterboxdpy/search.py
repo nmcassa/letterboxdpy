@@ -1,7 +1,6 @@
 from collections.abc import Callable, Iterator
 from enum import Enum
 from itertools import islice
-from typing import Any
 
 from bs4 import Tag
 from fastfingertips.string_utils import extract_number_from_text
@@ -10,6 +9,21 @@ from letterboxdpy.avatar import Avatar
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.encoder import Encoder
 from letterboxdpy.core.scraper import parse_url, url_encode
+from letterboxdpy.types import (
+    SearchArticleResult,
+    SearchCastCrewResult,
+    SearchEpisodeResult,
+    SearchFilmResult,
+    SearchListResult,
+    SearchMemberResult,
+    SearchPopularMovie,
+    SearchResponse,
+    SearchResultDirector,
+    SearchResultItem,
+    SearchReviewResult,
+    SearchStoryResult,
+    SearchTagResult,
+)
 from letterboxdpy.utils.utils_file import JsonFile
 from letterboxdpy.utils.utils_parser import extract_and_convert_shorthand
 from letterboxdpy.utils.utils_string import extract_name_year_from_movie_title
@@ -57,7 +71,7 @@ class Search:
         self.adult = adult
 
     @property
-    def results(self):
+    def results(self) -> SearchResponse:
         if not self._results:
             self._results = self.get_results()
         return self._results
@@ -68,10 +82,10 @@ class Search:
     def with_filter(self, search_filter: SearchFilter) -> "Search":
         return Search(self.query, search_filter, adult=self.adult)
 
-    def get_pages(self, num_pages: int = DEFAULT_NUM_PAGES) -> dict[str, Any]:
+    def get_pages(self, num_pages: int = DEFAULT_NUM_PAGES) -> SearchResponse:
         return self.get_results(num_pages * self.RESULTS_PER_PAGE)
 
-    def get_results(self, num_results: int = DEFAULT_NUM_RESULTS) -> dict[str, Any]:
+    def get_results(self, num_results: int = DEFAULT_NUM_RESULTS) -> SearchResponse:
         result_item_elems = islice(self.extract_search_results(), num_results)
         result_items = map(self.get_parse_func_from_filter(), result_item_elems)
         results = [
@@ -111,7 +125,7 @@ class Search:
         query_str = "&".join(f"{k}={v}" for k, v in params.items() if v is not None)
         return f"{clean_base}/?{query_str}" if query_str else f"{clean_base}/"
 
-    def get_parse_func_from_filter(self) -> Callable[[Tag], dict]:
+    def get_parse_func_from_filter(self) -> Callable[[Tag], SearchResultItem]:
         match self.search_filter:
             case SearchFilter.FILMS:
                 return self.parse_film
@@ -136,7 +150,7 @@ class Search:
             case _:
                 raise ValueError
 
-    def parse_unknown(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_unknown(self, result_item_elem: Tag) -> SearchResultItem:
         # Determine the appropriate parsing function by checking the classes on <li> or <article>
         li_class = result_item_elem.get("class")
         match li_class:
@@ -172,14 +186,14 @@ class Search:
             case _:
                 raise ValueError
 
-    def parse_film(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_film(self, result_item_elem: Tag) -> SearchFilmResult:
         film_container = result_item_elem.find("div", class_="react-component figure")
         slug = film_container.get("data-item-slug")
         name = film_container.get("data-item-name")
         title, year = extract_name_year_from_movie_title(name)
         url = f"{DOMAIN}{film_container.get('data-target-link')}"
 
-        def _parse_director(a: Tag) -> dict[str, str]:
+        def _parse_director(a: Tag) -> SearchResultDirector:
             href = a.get("href", "")
             return {
                 "name": a.get_text(strip=True),
@@ -205,7 +219,7 @@ class Search:
             "directors": directors,
         }
 
-    def parse_review(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_review(self, result_item_elem: Tag) -> SearchReviewResult:
         article = result_item_elem.find("article")
         username = article.get("data-owner")
         user_url = f"{DOMAIN}/{username}/"
@@ -265,7 +279,7 @@ class Search:
             },
         }
 
-    def parse_list(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_list(self, result_item_elem: Tag) -> SearchListResult:
         list_body = result_item_elem.find("div", class_="body")
         href_elem = list_body.find("a")
         href = href_elem.get("href")
@@ -312,7 +326,7 @@ class Search:
             },
         }
 
-    def parse_story(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_story(self, result_item_elem: Tag) -> SearchStoryResult:
         detail_elem = result_item_elem.find("div", class_="detail")
         author_elem = detail_elem.find("a", class_="owner")
         author_href = author_elem.get("href")
@@ -337,14 +351,14 @@ class Search:
             "author": {"url": author_url, "name": author_name},
         }
 
-    def parse_cast_crew(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_cast_crew(self, result_item_elem: Tag) -> SearchCastCrewResult:
         href_elem = result_item_elem.find("a")
         href = href_elem.get("href")
         name = href_elem.text
         type_, slug = href.split("/")[1:3]
         url = f"{DOMAIN}{href}"
 
-        def _parse_movie(movie_elem: Tag) -> dict[str, str]:
+        def _parse_movie(movie_elem: Tag) -> SearchPopularMovie:
             return {
                 "url": f"{DOMAIN}{movie_elem.get('href')}",
                 "title": movie_elem.text,
@@ -362,7 +376,7 @@ class Search:
             "popular_movies": popular_movies,
         }
 
-    def parse_member(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_member(self, result_item_elem: Tag) -> SearchMemberResult:
         avatar_elem, name_elem = result_item_elem.find_all("a")
         img_elem = avatar_elem.find("img")
         avatar = Avatar(img_elem.get("src")).upscaled_data
@@ -383,7 +397,7 @@ class Search:
             "avatar": avatar,
         }
 
-    def parse_tag(self, result_item_elem: Tag) -> dict[str, str]:
+    def parse_tag(self, result_item_elem: Tag) -> SearchTagResult:
         tag_elem = result_item_elem.find("a")
         return {
             "type": "tag",
@@ -391,7 +405,7 @@ class Search:
             "url": f"{DOMAIN}{tag_elem.get('href')}",
         }
 
-    def parse_article(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_article(self, result_item_elem: Tag) -> SearchArticleResult:
         detail_elem = result_item_elem.find("div", class_="detail")
         date_elem = detail_elem.find("time")
         date = date_elem.get("datetime")
@@ -420,7 +434,7 @@ class Search:
             "author": {"name": author, "url": author_url},
         }
 
-    def parse_episode(self, result_item_elem: Tag) -> dict[str, Any]:
+    def parse_episode(self, result_item_elem: Tag) -> SearchEpisodeResult:
         title_elem = result_item_elem.find("h3")
         href_elem = title_elem.find("a")
         href = href_elem.get("href")
