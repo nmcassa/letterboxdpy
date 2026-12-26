@@ -75,18 +75,21 @@ class Films:
 
 
 def get_upcoming_movies(max: int | None = None) -> dict:
+    """Fetch popular upcoming movies from Letterboxd."""
     BASE_URL = "https://letterboxd.com/films/popular/this/week/upcoming/"
     return Films(BASE_URL, max).movies
 
 
 @assert_instance(int)
 def get_movies_by_decade(decade: int, max: int | None = None) -> dict:
+    """Fetch popular movies released in the given decade (e.g. 1990)."""
     BASE_URL = f"https://letterboxd.com/films/ajax/popular/this/week/decade/{decade}s/"
     return Films(BASE_URL, max).movies
 
 
 @assert_instance(int)
 def get_movies_by_year(year: int, max: int | None = None) -> dict:
+    """Fetch popular movies released in the given year."""
     BASE_URL = f"https://letterboxd.com/films/ajax/popular/this/week/year/{year}/"
     return Films(BASE_URL, max).movies
 
@@ -114,18 +117,21 @@ def get_movies_by_service(service: str, max: int | None = None) -> dict:
 
 @assert_instance(str)
 def get_movies_by_theme(theme: str, max: int | None = None) -> dict:
+    """Fetch movies matching a Letterboxd theme slug."""
     BASE_URL = f"https://letterboxd.com/films/ajax/theme/{theme}/"
     return Films(BASE_URL, max).movies
 
 
 @assert_instance(str)
 def get_movies_by_nanogenre(nanogenre: str, max: int | None = None) -> dict:
+    """Fetch movies matching a Letterboxd nanogenre slug."""
     BASE_URL = f"https://letterboxd.com/films/ajax/nanogenre/{nanogenre}/"
     return Films(BASE_URL, max).movies
 
 
 @assert_instance(str)
 def get_movies_by_mini_theme(theme: str, max: int | None = None) -> dict:
+    """Fetch movies matching a Letterboxd mini-theme slug."""
     BASE_URL = f"https://letterboxd.com/films/ajax/mini-theme/{theme}/"
     return Films(BASE_URL, max).movies
 

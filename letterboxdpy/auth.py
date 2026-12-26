@@ -110,6 +110,8 @@ class API:
 
 @dataclass
 class UserSession:
+    """Authenticated Letterboxd session synchronized with the global `Scraper`."""
+
     session: requests.Session
 
     def __post_init__(self):

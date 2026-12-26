@@ -13,6 +13,8 @@ from letterboxdpy.utils.utils_file import JsonFile
 
 
 class Watchlist:
+    """High-level interface for a user's Letterboxd watchlist."""
+
     class WatchlistPages:
         def __init__(self, username: str) -> None:
             self.watchlist = user_watchlist.UserWatchlist(username)
@@ -45,19 +47,24 @@ class Watchlist:
         )
 
     def jsonify(self) -> dict:
+        """Return the watchlist data serialized as a dictionary."""
         return JsonFile.parse(self.__str__()) or {}
 
     # Data Retrieval Methods
     def get_owner(self) -> str:
+        """Return the username who owns this watchlist."""
         return self.pages.watchlist.get_owner()
 
     def get_url(self) -> str:
+        """Return the canonical URL of this watchlist."""
         return self.pages.watchlist.url
 
     def get_count(self) -> int:
+        """Return the total number of films in this watchlist."""
         return self.pages.watchlist.get_count()
 
     def get_movies(self) -> dict[str, ListMovieItem]:
+        """Fetch all films in this watchlist."""
         return self.pages.watchlist.get_movies()
 
 

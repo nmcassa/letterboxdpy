@@ -22,6 +22,8 @@ from letterboxdpy.utils.utils_file import JsonFile
 
 
 class Movie:
+    """High-level interface for a Letterboxd film profile and subpages."""
+
     class MoviePages:
         def __init__(
             self,
@@ -89,16 +91,20 @@ class Movie:
         )
 
     def jsonify(self) -> dict:
+        """Return the movie data serialized as a dictionary."""
         return JsonFile.parse(self.__str__()) or {}
 
     # PROFILE PAGE
     def get_url(self) -> str:
+        """Return the canonical Letterboxd URL for this film."""
         return self.pages.profile.url
 
     def get_id(self) -> str:
+        """Return the numeric Letterboxd film identifier."""
         return self.pages.profile.get_id()
 
     def get_title(self) -> str | None:
+        """Return the film's localized title."""
         return self.pages.profile.get_title()
 
     def get_original_title(self) -> str | None:
@@ -144,18 +150,23 @@ class Movie:
         return self.pages.profile.get_alternative_titles()
 
     def get_details(self) -> list[MovieDetailItem]:
+        """Return structured film details (countries, studios, languages)."""
         return self.pages.profile.get_details()
 
     def get_genres(self) -> list[MovieGenreItem]:
+        """Return genres associated with this film."""
         return self.pages.profile.get_genres()
 
     def get_cast(self) -> list[CastMember]:
+        """Return cast members and their roles."""
         return self.pages.profile.get_cast()
 
     def get_crew(self) -> dict[str, list[CrewMember]]:
+        """Return crew members grouped by role."""
         return self.pages.profile.get_crew()
 
     def get_popular_reviews(self) -> list[PopularReview]:
+        """Return popular reviews displayed on the film's main page."""
         return self.pages.profile.get_popular_reviews()
 
     def get_details_from_details(self) -> MovieExtendedDetails:
@@ -163,16 +174,19 @@ class Movie:
 
     # LISTS PAGE
     def get_lists(self) -> ListsCollection:
+        """Fetch popular lists containing this film."""
         return self.pages.lists.get_lists()
 
     # MEMBERS PAGE
     def get_watchers_stats(self) -> dict[str, int | None]:
+        """Fetch member engagement counts (watches, lists, likes, reviews)."""
         return self.pages.members.get_watchers_stats()
 
     # REVIEWS PAGE
     def get_reviews(
         self, page: int | None = None, max_pages: int | None = 1
     ) -> MovieReviewsResponse:
+        """Fetch reviews for this film."""
         return self.pages.reviews.get_reviews(page=page, max_pages=max_pages)
 
     def get_recent_reviews(
@@ -192,6 +206,7 @@ class Movie:
 
     # SIMILAR MOVIES
     def get_similar_movies(self) -> dict:
+        """Fetch movies similar to this film."""
         return self.pages.similar.get_similar_movies()
 
 
