@@ -142,17 +142,33 @@ class User:
             year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
 
-    def get_films(self) -> UserFilmsResponse:
-        """Fetch all films watched by this user with summary statistics."""
-        return self.pages.films.get_films()
+    def get_films(
+        self,
+        sort_by: str | None = None,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> UserFilmsResponse:
+        """Fetch films watched by this user with optional sorting and pagination."""
+        return self.pages.films.get_films(
+            sort_by=sort_by, page=page, max_pages=max_pages
+        )
 
-    def get_films_by_rating(self, rating: float | int) -> UserFilmsResponse:
+    def get_films_by_rating(
+        self,
+        rating: float | int,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> UserFilmsResponse:
         """Fetch watched films matching a specific star rating (0.5-5.0)."""
-        return self.pages.films.get_films_rated(rating)
+        return self.pages.films.get_films_rated(rating, page=page, max_pages=max_pages)
 
-    def get_films_not_rated(self) -> UserFilmsResponse:
+    def get_films_not_rated(
+        self,
+        page: int | None = None,
+        max_pages: int | None = None,
+    ) -> UserFilmsResponse:
         """Fetch watched films that have not been rated."""
-        return self.pages.films.get_films_not_rated()
+        return self.pages.films.get_films_not_rated(page=page, max_pages=max_pages)
 
     def get_genre_info(self) -> dict:
         """Fetch watched film counts grouped by genre."""
