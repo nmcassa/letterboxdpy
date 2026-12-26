@@ -1,7 +1,10 @@
+from typing import Any
+
 from fastfingertips.string_utils import extract_number_from_text
 
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import UserTagItem
 from letterboxdpy.utils.utils_url import extract_path_segment
 
 
@@ -14,23 +17,23 @@ class UserTags:
         self.reviews_url = f"{DOMAIN}/{self.username}/tags/reviews/"
         self.lists_url = f"{DOMAIN}/{self.username}/tags/lists/"
 
-    def get_user_tags(self) -> dict:
+    def get_user_tags(self) -> dict[str, Any]:
         return extract_user_tags(self.url)
 
 
-def extract_user_tags(url: str) -> dict:
+def extract_user_tags(url: str) -> dict[str, Any]:
     BASE_URL = url
     PAGES = ["films", "diary", "reviews", "lists"]
 
-    def extract_tags(page: str) -> dict:
+    def extract_tags(page: str) -> dict[str, UserTagItem]:
         """Extract tags from the page."""
 
-        def fetch_dom() -> any:
+        def fetch_dom() -> Any:
             """Fetch and return the DOM for the page."""
             clean_base = BASE_URL.rstrip("/")
             return parse_url(f"{clean_base}/{page}/")
 
-        def parse_tag(tag) -> dict:
+        def parse_tag(tag) -> UserTagItem:
             """Extract tag information from a single tag element."""
             name = tag.a.text.strip()
             title = tag.a["title"]
@@ -43,6 +46,7 @@ def extract_user_tags(url: str) -> dict:
                 "slug": slug,
                 "link": DOMAIN + link,
                 "count": count or 1,
+                "no": 0,
             }
 
         dom = fetch_dom()
