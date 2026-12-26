@@ -35,3 +35,12 @@ jobs:
           validateSingleCommit: false
           ignoreLabels: |
             no-semantic-title
+
+      - name: Prevent version bumps for examples-only scope
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if echo "$PR_TITLE" | grep -Eq '^(feat|fix|perf)(\([^)]*\bexamples\b[^)]*\))!?:'; then
+            echo "::error::Use chore(examples): or docs(examples): instead of feat/fix/perf(examples): so library versioning is not bumped."
+            exit 1
+          fi
