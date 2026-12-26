@@ -97,7 +97,7 @@ uv run mkdocs build --strict
 Pre-commit hooks automatically check linting rules with Ruff and validate commit title length before each commit:
 
 - **Ruff & Ruff-Format:** Runs on commit to verify and auto-format staged files.
-- **Commit Title Length:** Validates that the first line of the commit message follows [Conventional Commits](https://www.conventionalcommits.org/) and is at or under **62 characters** (checked on `commit-msg`).
+- **Commit Title:** Validates that the first line of the commit message follows [Conventional Commits](https://www.conventionalcommits.org/) (`feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`) and is at or under **62 characters** (checked on `commit-msg`).
 
 ```bash
 # Install hooks for both pre-commit and commit-msg stages
@@ -113,9 +113,10 @@ uv run pre-commit run --all-files
 
 GitHub Actions automatically runs on every push and pull request against the `main` branch:
 
-1. **Lint & Test:** Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).
-2. **Verify Docs:** Runs `mkdocs build --strict` to ensure zero broken links or documentation errors.
-3. **Deploy Docs:** Builds and deploys the site to GitHub Pages on every push to `main`.
-4. **Release Please:** Evaluates Conventional Commits on `main` and maintains a single Release PR that updates `pyproject.toml`, `.release-please-manifest.json`, and `CHANGELOG.md`.
-5. **Publish to PyPI:** Runs automatically via `workflow_call` when a Release PR is merged (or when a GitHub Release is published manually).
+1. **PR Title Check:** Validates that pull request titles follow the Conventional Commits specification.
+2. **Lint & Test:** Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).
+3. **Verify Docs:** Runs `mkdocs build --strict` to ensure zero broken links or documentation errors.
+4. **Deploy Docs:** Builds and deploys the site to GitHub Pages on every push to `main`.
+5. **Release Please:** Evaluates Conventional Commits on `main` and maintains a single Release PR that updates `pyproject.toml`, `.release-please-manifest.json`, and `CHANGELOG.md`.
+6. **Publish to PyPI:** Runs automatically via `workflow_call` when a Release PR is merged (or when a GitHub Release is published manually).
 

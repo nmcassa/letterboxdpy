@@ -9,8 +9,8 @@ repos:
   - repo: local
     hooks:
       - id: check-commit-title
-        name: Check commit title length (<= 62 chars)
+        name: Check Conventional Commit title (<= 62 chars)
         entry: >-
-          python -c "import sys; p=sys.argv[1]; lines=[l.strip() for l in open(p, encoding='utf-8') if not l.startswith('#') and l.strip()]; title=lines[0] if lines else ''; sys.exit(f'[ERROR] Commit title exceeds 62 characters ({len(title)} chars):\nSubject: {title}\nRule: Keep the title line at or under 62 characters.') if len(title) > 62 else None"
+          python -c "import re, sys; p=sys.argv[1]; lines=[l.strip() for l in open(p, encoding='utf-8') if not l.startswith('#') and l.strip()]; t=lines[0] if lines else ''; pat=r'^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_.,/-]+\))?!?: .+$'; (None if t.startswith(('Merge ', 'Revert ')) else (sys.exit(f'[ERROR] Commit title exceeds 62 characters ({len(t)} chars):\nSubject: {t}\nRule: Keep the title line at or under 62 characters.') if len(t) > 62 else (sys.exit(f'[ERROR] Commit title must follow Conventional Commits:\nSubject: {t}\nExample: feat(list): add pagination support') if not re.match(pat, t) else None)))"
         language: python
         stages: [commit-msg]
