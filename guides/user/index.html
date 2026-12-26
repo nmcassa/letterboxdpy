@@ -1416,10 +1416,10 @@
 
 <h1 id="user-guide">User Guide</h1>
 <p>The <code>User</code> class is the primary interface for fetching and analyzing Letterboxd user profiles, watched films, diary entries, social networks, likes, lists, and activity logs.</p>
-<blockquote>
-<p>[!NOTE]
-Response payloads throughout this guide use sample mock data to demonstrate the returned schema structure without exposing personal accounts.</p>
-</blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Response payloads throughout this guide use sample mock data to demonstrate the returned schema structure without exposing personal accounts.</p>
+</div>
 <hr />
 <h2 id="initializing-a-user">Initializing a User</h2>
 <p>You can initialize a <code>User</code> instance using their Letterboxd username:</p>
@@ -1701,10 +1701,10 @@ Response payloads throughout this guide use sample mock data to demonstrate the 
 </span><span id="__span-12-26"><a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a><span class="p">}</span>
 </span></code></pre></div>
 </details>
-<blockquote>
-<p>[!NOTE]
-Ratings are parsed from Letterboxd's SVG star glyph elements (<code>aria-label="★★★★½"</code>). Both the current SVG format and the legacy <code>rated-X</code> class format are supported, so ratings are always populated when present.</p>
-</blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Ratings are parsed from Letterboxd's SVG star glyph elements (<code>aria-label="★★★★½"</code>). Both the current SVG format and the legacy <code>rated-X</code> class format are supported, so ratings are always populated when present.</p>
+</div>
 <hr />
 <h2 id="activity">Activity</h2>
 <p>Fetch recent activity for the user or their followed accounts. Each entry includes a unique activity ID, ISO 8601 timestamp, a direct permalink (<code>url</code>), and a typed content payload:</p>
@@ -1768,10 +1768,10 @@ Ratings are parsed from Letterboxd's SVG star glyph elements (<code>aria-label="
 </span><span id="__span-14-44"><a id="__codelineno-14-44" name="__codelineno-14-44" href="#__codelineno-14-44"></a><span class="p">}</span>
 </span></code></pre></div>
 </details>
-<blockquote>
-<p>[!NOTE]
-Activity types are <code>review</code> (watched + wrote a review), <code>basic</code> (watched without a review), and <code>newlist</code> (created a list). The <code>url</code> field is a direct permalink to the film page or list — useful for deep-linking directly to the relevant content.</p>
-</blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Activity types are <code>review</code> (watched + wrote a review), <code>basic</code> (watched without a review), and <code>newlist</code> (created a list). The <code>url</code> field is a direct permalink to the film page or list — useful for deep-linking directly to the relevant content.</p>
+</div>
 <hr />
 <h2 id="api-reference">API Reference</h2>
 <p>For full parameter details, return types, and docstrings, see the <a href="../../api/user/">User API Reference</a>.</p>

@@ -1484,11 +1484,11 @@
     end
     Session-&gt;&gt;Scraper: Synchronize cookies &amp; CSRF
     App-&gt;&gt;LB: Authenticated Requests</code></pre>
-<blockquote>
-<p>[!WARNING]
-Keep your <code>.cookie/</code> directory private. Never commit session files to version control repositories.
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Keep your <code>.cookie/</code> directory private. Never commit session files to version control repositories.
 Ensure <code>.cookie/</code> is listed in your <code>.gitignore</code>. On POSIX systems, <code>letterboxdpy</code> automatically enforces <code>chmod 600</code>.</p>
-</blockquote>
+</div>
 <hr />
 <h2 id="authenticating-a-session">Authenticating a Session</h2>
 <h3 id="1-automatic-session-initialization-recommended">1. Automatic Session Initialization (Recommended)</h3>
@@ -1566,20 +1566,25 @@ Ensure <code>.cookie/</code> is listed in your <code>.gitignore</code>. On POSIX
 <h2 id="error-handling">Error Handling</h2>
 <p>Handle authentication exceptions cleanly:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">letterboxdpy.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserSession</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">letterboxdpy.core.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoginFailedError</span><span class="p">,</span> <span class="n">MissingCredentialsError</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">try</span><span class="p">:</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">session</span> <span class="o">=</span> <span class="n">UserSession</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="s2">"invalid_user"</span><span class="p">,</span> <span class="s2">"wrong_password"</span><span class="p">)</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="k">except</span> <span class="n">LoginFailedError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Login failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">except</span> <span class="n">MissingCredentialsError</span><span class="p">:</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Credentials were not supplied."</span><span class="p">)</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">letterboxdpy.core.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">LoginFailedError</span><span class="p">,</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">MissingCredentialsError</span><span class="p">,</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">)</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="k">try</span><span class="p">:</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">session</span> <span class="o">=</span> <span class="n">UserSession</span><span class="o">.</span><span class="n">login</span><span class="p">(</span><span class="s2">"invalid_user"</span><span class="p">,</span> <span class="s2">"wrong_password"</span><span class="p">)</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">except</span> <span class="n">LoginFailedError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Login failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="k">except</span> <span class="n">MissingCredentialsError</span><span class="p">:</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="nb">print</span><span class="p">(</span><span class="s2">"Credentials were not supplied."</span><span class="p">)</span>
 </span></code></pre></div>
 <hr />
 <h2 id="api-reference">API Reference</h2>
-<p>For detailed function definitions, see:
-- <a href="../../api/auth/">Authentication API Reference</a>
-- <a href="../../api/settings/">Settings API Reference</a></p>
+<p>For detailed function definitions, see:</p>
+<ul>
+<li><a href="../../api/auth/">Authentication API Reference</a></li>
+<li><a href="../../api/settings/">Settings API Reference</a></li>
+</ul>
 
 
 

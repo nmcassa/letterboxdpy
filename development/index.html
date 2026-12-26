@@ -1177,6 +1177,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Code Quality &amp; Linting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#type-checking-ty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type Checking (ty)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1344,6 +1361,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Code Quality &amp; Linting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#type-checking-ty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Type Checking (ty)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1481,7 +1515,7 @@
 <p>This guide covers setting up your development environment, running tests, linting, building documentation, and contributing to <code>letterboxdpy</code>.</p>
 <hr />
 <h2 id="environment-setup">Environment Setup</h2>
-<p><code>letterboxdpy</code> requires <strong>Python 3.10 or higher</strong> and uses <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> for its development environment.</p>
+<p><code>letterboxdpy</code> requires <strong>Python 3.10 or higher</strong> and uses <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> with the <code>uv_build</code> backend for packaging and dependency management.</p>
 <p>Clone the repository and install all development dependencies:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/nmcassa/letterboxdpy.git
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>letterboxdpy
@@ -1501,35 +1535,39 @@
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Format code</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span>format<span class="w"> </span>.
 </span></code></pre></div>
+<h3 id="type-checking-ty">Type Checking (<code>ty</code>)</h3>
+<p><code>letterboxdpy</code> ships a PEP 561 <code>py.typed</code> marker and <code>TypedDict</code> definitions in <code>letterboxdpy/types.py</code>. CI verifies the entire package with Astral's <a href="https://docs.astral.sh/ty/">ty</a> type checker:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>--with<span class="w"> </span>ty<span class="w"> </span>ty<span class="w"> </span>check<span class="w"> </span>letterboxdpy/
+</span></code></pre></div>
 <hr />
 <h2 id="testing">Testing</h2>
 <p>The test suite separates fast, deterministic offline unit tests from live external network tests against Letterboxd (marked as <code>smoke</code>).</p>
 <h3 id="run-offline-unit-tests-default">Run Offline Unit Tests (Default)</h3>
 <p>Executes parser and model tests in ~0.5 seconds without any external network calls:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
 </span></code></pre></div>
 <h3 id="run-live-network-tests-smoke-marker">Run Live Network Tests (Smoke Marker)</h3>
 <p>Executes integration tests directly against live Letterboxd endpoints:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span>smoke
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span>smoke
 </span></code></pre></div>
 <h3 id="run-all-tests">Run All Tests</h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"smoke or not smoke"</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>-m<span class="w"> </span><span class="s2">"smoke or not smoke"</span>
 </span></code></pre></div>
-<blockquote>
-<p>[!NOTE]
-Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py</code>) are automatically skipped if no valid <code>.cookie</code> file is present. This ensures the suite runs cleanly in CI environments without credentials.</p>
-</blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py</code>) are automatically skipped if no valid <code>.cookie</code> file is present. This ensures the suite runs cleanly in CI environments without credentials.</p>
+</div>
 <hr />
 <h2 id="documentation">Documentation</h2>
 <p>The documentation site is built with <a href="https://squidfunk.github.io/mkdocs-material/">Material for MkDocs</a> and <a href="https://mkdocstrings.github.io/">mkdocstrings</a>.</p>
 <h3 id="local-preview">Local Preview</h3>
 <p>To preview the documentation locally with hot-reloading:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>serve
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>serve
 </span></code></pre></div>
 <p>Open <code>http://127.0.0.1:8000</code> in your browser.</p>
 <h3 id="strict-verification">Strict Verification</h3>
 <p>To verify that all cross-references, docstrings, and navigation links build without warnings:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 </span></code></pre></div>
 <hr />
 <h2 id="pre-commit-hooks">Pre-commit Hooks</h2>
@@ -1538,18 +1576,18 @@ Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py<
 <li><strong>Ruff &amp; Ruff-Format:</strong> Runs on commit to verify and auto-format staged files.</li>
 <li><strong>Commit Title:</strong> Validates that the first line of the commit message follows <a href="https://www.conventionalcommits.org/">Conventional Commits</a> (<code>feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert</code>) and is at or under <strong>62 characters</strong> (checked on <code>commit-msg</code>).</li>
 </ul>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Install hooks for both pre-commit and commit-msg stages</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>pre-commit<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Run manually against all files</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Install hooks for both pre-commit and commit-msg stages</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>pre-commit<span class="w"> </span>--hook-type<span class="w"> </span>commit-msg
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Run manually against all files</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
 </span></code></pre></div>
 <hr />
 <h2 id="ci-cd-pipeline">CI / CD Pipeline</h2>
 <p>GitHub Actions automatically runs on every push and pull request against the <code>main</code> branch:</p>
 <ol>
 <li><strong>PR Title Check:</strong> Validates that pull request titles follow the Conventional Commits specification.</li>
-<li><strong>Lint &amp; Test:</strong> Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).</li>
+<li><strong>Lint, Type Check &amp; Test:</strong> Validates formatting with Ruff, runs <code>ty check letterboxdpy/</code> across all modules, and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).</li>
 <li><strong>Verify Docs:</strong> Runs <code>mkdocs build --strict</code> to ensure zero broken links or documentation errors.</li>
 <li><strong>Deploy Docs:</strong> Builds and deploys the site to GitHub Pages on every push to <code>main</code>.</li>
 <li><strong>Release Please:</strong> Evaluates Conventional Commits on <code>main</code> and maintains a single Release PR that updates <code>pyproject.toml</code>, <code>.release-please-manifest.json</code>, and <code>CHANGELOG.md</code>.</li>
