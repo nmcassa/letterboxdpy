@@ -27,6 +27,8 @@ from letterboxdpy.utils.utils_file import JsonFile
 
 
 class User:
+    """High-level interface for a Letterboxd member profile and pages."""
+
     class UserPages:
         def __init__(self, username: str) -> None:
             self.activity = user_activity.UserActivity(username)
@@ -72,9 +74,11 @@ class User:
         return JsonFile.parse(self.__str__()) or {}
 
     def get_activity(self) -> dict:
+        """Fetch recent activity entries for this user."""
         return self.pages.activity.get_activity()
 
     def get_activity_following(self) -> dict:
+        """Fetch recent activity entries from accounts this user follows."""
         return self.pages.activity.get_activity_following()
 
     def get_diary(
@@ -86,6 +90,7 @@ class User:
         fetch_runtime: bool = False,
         max_workers: int | None = None,
     ) -> UserDiaryResponse:
+        """Fetch diary entries with optional date, page, and runtime filters."""
         return self.pages.diary.get_diary(
             year, month, day, page, fetch_runtime, max_workers
         )
@@ -96,6 +101,7 @@ class User:
         fetch_runtime: bool = False,
         max_workers: int | None = None,
     ) -> UserDiaryResponse:
+        """Fetch diary entries for a specific year."""
         return self.pages.diary.get_year(
             year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -107,6 +113,7 @@ class User:
         fetch_runtime: bool = False,
         max_workers: int | None = None,
     ) -> UserDiaryResponse:
+        """Fetch diary entries for a specific year and month."""
         return self.pages.diary.get_month(
             year, month, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -119,6 +126,7 @@ class User:
         fetch_runtime: bool = False,
         max_workers: int | None = None,
     ) -> UserDiaryResponse:
+        """Fetch diary entries for a specific calendar day."""
         return self.pages.diary.get_day(
             year, month, day, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -129,41 +137,53 @@ class User:
         fetch_runtime: bool = False,
         max_workers: int | None = None,
     ) -> dict:
+        """Compute yearly diary summary statistics for the given year."""
         return self.pages.diary.get_wrapped(
             year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
 
     def get_films(self) -> UserFilmsResponse:
+        """Fetch all films watched by this user with summary statistics."""
         return self.pages.films.get_films()
 
     def get_films_by_rating(self, rating: float | int) -> UserFilmsResponse:
+        """Fetch watched films matching a specific star rating (0.5-5.0)."""
         return self.pages.films.get_films_rated(rating)
 
     def get_films_not_rated(self) -> UserFilmsResponse:
+        """Fetch watched films that have not been rated."""
         return self.pages.films.get_films_not_rated()
 
     def get_genre_info(self) -> dict:
+        """Fetch watched film counts grouped by genre."""
         return self.pages.films.get_genre_info()
 
     def get_liked_films(self) -> dict:
+        """Fetch films liked by this user."""
         return self.pages.likes.get_liked_films()
 
     def get_liked_reviews(self) -> dict:
+        """Fetch reviews liked by this user."""
         return self.pages.likes.get_liked_reviews()
 
     def get_liked_lists(self) -> dict:
+        """Fetch lists liked by this user."""
         return self.pages.likes.get_liked_lists()
 
     def get_list(self, slug: str) -> LetterboxdList:
+        """Return a `List` instance for the given list slug."""
         return LetterboxdList(self.username, slug)
 
     def get_lists(self) -> ListsCollection:
+        """Fetch summaries of all public lists created by this user."""
         return self.pages.lists.get_lists()
 
     def get_following(self, page: int = 1, limit: int | None = None) -> dict:
+        """Fetch accounts this user follows."""
         return self.pages.network.get_following(page=page, limit=limit)
 
     def get_followers(self, page: int = 1, limit: int | None = None) -> dict:
+        """Fetch accounts following this user."""
         return self.pages.network.get_followers(page=page, limit=limit)
 
     def get_url(self) -> str:
@@ -209,6 +229,7 @@ class User:
         return self.pages.profile.get_diary_recent()
 
     def get_reviews(self) -> UserReviewsResponse:
+        """Fetch all written reviews by this user."""
         return self.pages.reviews.get_reviews()
 
     def get_user_tags(self) -> dict:

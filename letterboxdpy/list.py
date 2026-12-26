@@ -7,6 +7,8 @@ from letterboxdpy.utils.utils_file import JsonFile
 
 
 class List:
+    """High-level interface for a public Letterboxd user list."""
+
     class ListPages:
         def __init__(self, username: str, slug: str) -> None:
             self.list = user_list.UserList(username, slug)
@@ -72,6 +74,7 @@ class List:
         )
 
     def jsonify(self) -> dict:
+        """Return the list data serialized as a dictionary."""
         return JsonFile.parse(self.__str__()) or {}
 
     # Data Retrieval Methods
@@ -94,18 +97,23 @@ class List:
         return self.pages.list.get_date_updated()
 
     def get_tags(self) -> list[str]:
+        """Fetch tags associated with this list."""
         return self.pages.list.get_tags()
 
     def get_movies(self) -> dict[str, ListMovieItem]:
+        """Fetch all movies contained in this list."""
         return self.pages.list.get_movies()
 
     def get_count(self) -> int:
+        """Return the total number of movies in this list."""
         return self.pages.list.get_count()
 
     def get_list_id(self) -> str | None:
+        """Return the numeric Letterboxd list identifier."""
         return self.pages.list.get_list_id()
 
     def get_list_meta(self, url: str) -> ListMetaData:
+        """Fetch metadata for the list at the specified URL."""
         return self.pages.list.get_list_meta(url)
 
 

@@ -4,4 +4,11 @@
     options:
       show_root_heading: true
       show_source: false
+      members:
+        - jsonify
+        - get_tags
+        - get_movies
+        - get_count
+        - get_list_id
+        - get_list_meta
 

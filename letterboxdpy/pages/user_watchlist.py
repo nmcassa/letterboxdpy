@@ -14,6 +14,8 @@ from letterboxdpy.utils.utils_url import get_page_url
 
 
 class UserWatchlist:
+    """Page handler for scraping a user's watchlist and applying filters."""
+
     FILMS_PER_PAGE = 7 * 4
 
     def __init__(self, username: str) -> None:
@@ -24,15 +26,19 @@ class UserWatchlist:
         return f"Not printable object of type: {self.__class__.__name__}"
 
     def get_owner(self) -> str:
+        """Return the username who owns this watchlist."""
         return self.username
 
     def get_count(self) -> int:
+        """Return the total number of films in this watchlist."""
         return extract_count(self.url)
 
     def get_movies(self) -> dict[str, ListMovieItem]:
+        """Fetch all films in this watchlist."""
         return extract_movies(self.url, self.FILMS_PER_PAGE)
 
     def get_watchlist(self, filters: dict | None = None) -> WatchlistResponse:
+        """Fetch watchlist entries with optional genre, decade, year, or service filters."""
         return extract_watchlist(self.username, filters)
 
 

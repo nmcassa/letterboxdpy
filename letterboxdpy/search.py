@@ -30,6 +30,8 @@ from letterboxdpy.utils.utils_string import extract_name_year_from_movie_title
 
 
 class SearchFilter(Enum):
+    """Supported Letterboxd search filter categories."""
+
     ALL = ""
     FILMS = "films"
     REVIEWS = "reviews"
@@ -45,6 +47,8 @@ class SearchFilter(Enum):
 
 
 class Search:
+    """Query Letterboxd search endpoints with optional category filtering."""
+
     SEARCH_URL = f"{DOMAIN}/s/search"
     DEFAULT_NUM_RESULTS = 20
     RESULTS_PER_PAGE = 20
@@ -80,12 +84,15 @@ class Search:
         return JsonFile.stringify(self.__dict__, indent=2, encoder=Encoder)
 
     def with_filter(self, search_filter: SearchFilter) -> "Search":
+        """Return a new `Search` instance with the given filter."""
         return Search(self.query, search_filter, adult=self.adult)
 
     def get_pages(self, num_pages: int = DEFAULT_NUM_PAGES) -> SearchResponse:
+        """Fetch search results across the specified number of pages."""
         return self.get_results(num_pages * self.RESULTS_PER_PAGE)
 
     def get_results(self, num_results: int = DEFAULT_NUM_RESULTS) -> SearchResponse:
+        """Fetch and parse up to `num_results` matching search items."""
         result_item_elems = islice(self.extract_search_results(), num_results)
         result_items = map(self.get_parse_func_from_filter(), result_item_elems)
         results = [
