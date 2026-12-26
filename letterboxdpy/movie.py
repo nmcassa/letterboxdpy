@@ -201,8 +201,13 @@ class Movie:
             page=page, max_pages=max_pages
         )
 
-    def get_reviews_by_rating(self, rating: float) -> MovieReviewsByRatingResponse:
-        return self.pages.reviews.get_reviews_by_rating(rating)
+    def get_reviews_by_rating(
+        self, rating: float, page: int | None = None, max_pages: int | None = 1
+    ) -> MovieReviewsByRatingResponse:
+        """Fetch reviews for this film filtered by star rating."""
+        return self.pages.reviews.get_reviews_by_rating(
+            rating, page=page, max_pages=max_pages
+        )
 
     # SIMILAR MOVIES
     def get_similar_movies(self) -> dict:
