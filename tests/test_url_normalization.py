@@ -17,7 +17,12 @@ from letterboxdpy.pages.user_reviews import UserReviews
 from letterboxdpy.pages.user_tags import UserTags
 from letterboxdpy.pages.user_watchlist import UserWatchlist
 from letterboxdpy.search import Search
-from letterboxdpy.utils.utils_url import get_page_url, normalize_letterboxd_url
+from letterboxdpy.utils.utils_url import (
+    get_page_url,
+    normalize_letterboxd_url,
+    parse_films_url,
+    resolve_short_url,
+)
 
 
 class TestNormalizeLetterboxdUrl(unittest.TestCase):
@@ -91,14 +96,11 @@ class TestNormalizeLetterboxdUrl(unittest.TestCase):
             "https://letterboxd.com/image.png",
         )
 
-    def test_short_domain(self):
+    def test_short_domain_untouched(self):
+        """Short redirect domains like boxd.it should not have slashes appended."""
         self.assertEqual(
             normalize_letterboxd_url("https://boxd.it/abc"),
-            "https://boxd.it/abc/",
-        )
-        self.assertEqual(
-            normalize_letterboxd_url("https://boxd.it/abc/"),
-            "https://boxd.it/abc/",
+            "https://boxd.it/abc",
         )
 
     def test_external_urls_untouched(self):
@@ -200,6 +202,44 @@ class TestScraperNormalization(unittest.TestCase):
         # Verify mock_get was called with normalized URL containing trailing slash
         called_url = mock_get.call_args[0][0]
         self.assertEqual(called_url, "https://letterboxd.com/testuser/tags/")
+
+
+class TestShortAndFilmsUrlHelpers(unittest.TestCase):
+    """Tests for resolve_short_url and parse_films_url helpers."""
+
+    def test_resolve_short_url_non_short(self):
+        self.assertEqual(
+            resolve_short_url("https://letterboxd.com/film/dune"),
+            "https://letterboxd.com/film/dune/",
+        )
+        self.assertEqual(resolve_short_url(""), "")
+
+    @patch("letterboxdpy.core.scraper.Scraper.instance")
+    def test_resolve_short_url_redirect(self, mock_instance):
+        mock_session = MagicMock()
+        mock_response = MagicMock()
+        mock_response.headers = {
+            "Location": "https://letterboxd.com/director/todd-haberkorn/"
+        }
+        mock_session.get.return_value = mock_response
+        mock_instance.return_value = mock_session
+
+        resolved = resolve_short_url("https://boxd.it/7v7X")
+        self.assertEqual(resolved, "https://letterboxd.com/director/todd-haberkorn/")
+
+    def test_parse_films_url(self):
+        self.assertEqual(
+            parse_films_url("https://letterboxd.com/testuser/films/"),
+            ("testuser", None),
+        )
+        self.assertEqual(
+            parse_films_url(
+                "https://letterboxd.com/testuser/films/decade/1990s/genre/drama/page/2/"
+            ),
+            ("testuser", "decade/1990s/genre/drama"),
+        )
+        with self.assertRaises(ValueError):
+            parse_films_url("https://letterboxd.com/film/dune/")
 
 
 if __name__ == "__main__":

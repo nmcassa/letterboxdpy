@@ -5,6 +5,7 @@
       show_root_heading: true
       show_source: false
       members:
+        - from_url
         - jsonify
         - get_tags
         - get_movies

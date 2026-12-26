@@ -31,14 +31,71 @@ def is_short_url(url) -> bool:
     return any(prot + DOMAIN_SHORT in url for prot in URL_PROTOCOLS)
 
 
-def parse_list_url(url: str) -> tuple:
-    """Parse list URL to extract username and slug."""
+def resolve_short_url(url: str) -> str:
+    """
+    Resolves a boxd.it short URL to its canonical Letterboxd URL by following HTTP redirects.
+    If the provided URL is not a short URL, it is normalized and returned directly.
+
+    Example:
+        >>> resolve_short_url("https://boxd.it/7v7X")
+        'https://letterboxd.com/director/todd-haberkorn/'
+    """
+    if not isinstance(url, str) or not url.strip():
+        return url
+
+    if not is_short_url(url):
+        return normalize_letterboxd_url(url)
+
+    from letterboxdpy.constants.project import DEFAULT_IMPERSONATE, DOMAIN
+    from letterboxdpy.core.scraper import Scraper
+
+    session = Scraper.instance()
+    response = session.get(
+        url.strip(),
+        headers=Scraper.headers,
+        allow_redirects=False,
+        impersonate=DEFAULT_IMPERSONATE,
+    )
+
+    location = response.headers.get("Location")
+    if location:
+        if location.startswith("/"):
+            location = f"{DOMAIN}{location}"
+        return normalize_letterboxd_url(location)
+
+    final_url = getattr(response, "final_url", None)
+    if isinstance(final_url, str) and final_url != url:
+        return normalize_letterboxd_url(final_url)
+
+    return normalize_letterboxd_url(url)
+
+
+def parse_list_url(url: str) -> tuple[str, str]:
+    """Parse list URL to extract username and slug, resolving short URLs if needed."""
+    resolved_url = resolve_short_url(url) if is_short_url(url) else url
     # URL format: https://letterboxd.com/username/list/slug/
     pattern = r"letterboxd\.com/([^/]+)/list/([^/]+)"
-    match = re.search(pattern, url)
+    match = re.search(pattern, resolved_url)
     if match:
         return match.group(1), match.group(2)
     raise ValueError(f"Invalid list URL format: {url}")
+
+
+def parse_films_url(url: str) -> tuple[str, str | None]:
+    """Parse user films URL to extract username and filter path, resolving short URLs if needed."""
+    resolved_url = resolve_short_url(url) if is_short_url(url) else url
+    normalized = normalize_letterboxd_url(resolved_url)
+    parts = urlsplit(normalized)
+    segments = [s for s in parts.path.split("/") if s]
+    if len(segments) >= 2 and segments[1] == "films":
+        username = segments[0]
+        raw_filters = "/".join(segments[2:]) if len(segments) > 2 else None
+        filters = None
+        if raw_filters:
+            cleaned = re.sub(r"(^|/)page/\d+/?", r"\1", raw_filters).strip("/")
+            filters = cleaned if cleaned else None
+        return username, filters
+    raise ValueError(f"Invalid user films URL format: {url}")
 
 
 def get_page_url(base_url: str, page: int, params: str = "") -> str:
@@ -72,9 +129,7 @@ def normalize_letterboxd_url(url: str) -> str:
 
     parts = urlsplit(url)
     # Only normalize Letterboxd web domains
-    if not parts.netloc or not (
-        "letterboxd.com" in parts.netloc or "boxd.it" in parts.netloc
-    ):
+    if not parts.netloc or "letterboxd.com" not in parts.netloc:
         return url
 
     path = parts.path
