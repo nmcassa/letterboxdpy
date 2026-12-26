@@ -1,0 +1,23 @@
+# Changelog
+
+## [6.9.0](https://github.com/nmcassa/letterboxdpy/compare/v6.8.0...v6.9.0) (2026-12-26)
+
+
+### Features
+
+* **types:** add List TypedDicts and fix return types ([#216](https://github.com/nmcassa/letterboxdpy/issues/216)) ([5ffcb81](https://github.com/nmcassa/letterboxdpy/commit/5ffcb8122e11d60dee62eb9b0b18194e055a0ef9))
+* **types:** add Movie subpage and Lists TypedDicts ([#218](https://github.com/nmcassa/letterboxdpy/issues/218)) ([59398be](https://github.com/nmcassa/letterboxdpy/commit/59398be280c29c3c7cc4c632205c2dfd0f2b2f65))
+* **types:** add py.typed and MovieProfile TypedDicts ([#213](https://github.com/nmcassa/letterboxdpy/issues/213)) ([1448c40](https://github.com/nmcassa/letterboxdpy/commit/1448c4005ce071d2d47feb90c24318deed95541c))
+* **types:** add TypedDicts for Search results ([#214](https://github.com/nmcassa/letterboxdpy/issues/214)) ([35bbfb1](https://github.com/nmcassa/letterboxdpy/commit/35bbfb1cad6a27212295594d1192980aa8c5f75e))
+* **types:** add UserFilms, Diary, Reviews TypedDicts ([#219](https://github.com/nmcassa/letterboxdpy/issues/219)) ([e3aa827](https://github.com/nmcassa/letterboxdpy/commit/e3aa827e8f567bf26b7460b9f4d1a0a8517d8e93))
+* **types:** add UserLists, Network, Tags TypedDicts ([#220](https://github.com/nmcassa/letterboxdpy/issues/220)) ([660c4f1](https://github.com/nmcassa/letterboxdpy/commit/660c4f13874a9fd4d93ef08008b03faf0ff41db3))
+* **types:** add Watchlist TypedDicts and ty check ([#217](https://github.com/nmcassa/letterboxdpy/issues/217)) ([fb153d3](https://github.com/nmcassa/letterboxdpy/commit/fb153d39fd4bce69f552de3852c7f1ce3af31913))
+
+
+### Bug Fixes
+
+* **ci:** sync uv.lock and guard examples scope ([#209](https://github.com/nmcassa/letterboxdpy/issues/209)) ([4cee914](https://github.com/nmcassa/letterboxdpy/commit/4cee91485aeb6557cc50f2e1dea2a2c7e37b2f0c))
+* **ci:** use pull_request trigger for PR title check ([#212](https://github.com/nmcassa/letterboxdpy/issues/212)) ([6c61601](https://github.com/nmcassa/letterboxdpy/commit/6c61601097f0529361eb8e2d36b63fe6aba3d194))
+* **types:** resolve core, settings, and utils ty checks ([#223](https://github.com/nmcassa/letterboxdpy/issues/223)) ([6790380](https://github.com/nmcassa/letterboxdpy/commit/67903807efc691ea07e39e22f1b8f803cfce85d5))
+* **types:** resolve search ty checks and enable full CI ([#225](https://github.com/nmcassa/letterboxdpy/issues/225)) ([b1d6917](https://github.com/nmcassa/letterboxdpy/commit/b1d6917c6fa61c577e6cf65f60db7f343d69cdcc))
+* **types:** resolve user and user pages ty checks ([#224](https://github.com/nmcassa/letterboxdpy/issues/224)) ([8daf59d](https://github.com/nmcassa/letterboxdpy/commit/8daf59d2b74c7c45c4d21e74a44172854811881a))
