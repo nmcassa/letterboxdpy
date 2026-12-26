@@ -1551,6 +1551,8 @@ Tests that require an authenticated Letterboxd session (e.g. <code>test_auth.py<
 <li><strong>Lint &amp; Test:</strong> Validates formatting with Ruff and executes the pytest offline test suite across all supported Python versions (3.10, 3.11, 3.12, 3.13, 3.14).</li>
 <li><strong>Verify Docs:</strong> Runs <code>mkdocs build --strict</code> to ensure zero broken links or documentation errors.</li>
 <li><strong>Deploy Docs:</strong> Builds and deploys the site to GitHub Pages on every push to <code>main</code>.</li>
+<li><strong>Release Please:</strong> Evaluates Conventional Commits on <code>main</code> and maintains a single Release PR that updates <code>pyproject.toml</code>, <code>.release-please-manifest.json</code>, and <code>CHANGELOG.md</code>.</li>
+<li><strong>Publish to PyPI:</strong> Runs automatically via <code>workflow_call</code> when a Release PR is merged (or when a GitHub Release is published manually).</li>
 </ol>
 
 
