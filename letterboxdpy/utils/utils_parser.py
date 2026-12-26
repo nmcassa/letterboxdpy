@@ -166,7 +166,17 @@ def get_list_short_url(
         Short URL as string or default value
     """
     try:
-        # Find input field containing short URL
+        # React sidebar exposes short URL via data attributes in initial HTML
+        userpanel = dom.find(attrs={"data-list-boxdit-url": True}) or dom.find(
+            attrs={"data-public-sharing-url": True}
+        )
+        if userpanel:
+            for attr in ("data-list-boxdit-url", "data-public-sharing-url"):
+                val = userpanel.get(attr)
+                if isinstance(val, str) and domain in val:
+                    return val
+
+        # Legacy fallback: input field containing short URL
         input_field = dom.find("input", type="text", value=lambda x: x and domain in x)
         if input_field:
             return input_field.get("value")
