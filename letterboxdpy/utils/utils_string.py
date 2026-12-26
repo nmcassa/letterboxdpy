@@ -13,7 +13,7 @@ def strip_prefix(method_name: str, prefix: str = "get_") -> str:
     return remove_prefix(method_name, prefix)
 
 
-def extract_year_from_movie_name(movie_name: str) -> int | None:
+def extract_year_from_movie_name(movie_name: str | None) -> int | None:
     """Extract year from movie name if it's in parentheses format.
 
     Example:
@@ -23,7 +23,7 @@ def extract_year_from_movie_name(movie_name: str) -> int | None:
     return extract_name_year_from_movie_title(movie_name)[1]
 
 
-def clean_movie_name(movie_name: str) -> str:
+def clean_movie_name(movie_name: str | None) -> str:
     """Remove year from movie name if it's in parentheses format.
 
     Example:
@@ -33,7 +33,9 @@ def clean_movie_name(movie_name: str) -> str:
     return extract_name_year_from_movie_title(movie_name)[0]
 
 
-def extract_name_year_from_movie_title(movie_name: str) -> tuple[str, int | None]:
+def extract_name_year_from_movie_title(
+    movie_name: str | None,
+) -> tuple[str, int | None]:
     """Extract title and year from movie name if it's in parentheses format, else returns title and None.
 
     Example:
@@ -43,7 +45,7 @@ def extract_name_year_from_movie_title(movie_name: str) -> tuple[str, int | None
     if movie_name is None:
         return "", None
 
-    if (match := re.match(MOVIE_TITLE_YEAR_PATTERN, movie_name)) is not None:
+    if (match := MOVIE_TITLE_YEAR_PATTERN.match(movie_name)) is not None:
         title, year = match.groups()
         return title, year if year is None else int(year)
 

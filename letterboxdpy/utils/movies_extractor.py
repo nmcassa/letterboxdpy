@@ -8,6 +8,7 @@ Letterboxd page types that display movies in different layouts.
 import json
 import re
 
+from letterboxdpy.types import ListMovieItem
 from letterboxdpy.utils.utils_string import (
     clean_movie_name,
     extract_year_from_movie_name,
@@ -68,7 +69,7 @@ def extract_movie_info(item):
     }
 
 
-def extract_movies_from_horizontal_list(dom, max_items=12 * 6) -> dict:
+def extract_movies_from_horizontal_list(dom, max_items: int = 12 * 6) -> dict:
     """
     Extract movies from horizontal movie lists.
 
@@ -111,7 +112,9 @@ def extract_movies_from_horizontal_list(dom, max_items=12 * 6) -> dict:
     return movies
 
 
-def extract_movies_from_vertical_list(dom, max_items=20 * 5) -> dict:
+def extract_movies_from_vertical_list(
+    dom, max_items: int = 20 * 5
+) -> dict[str, ListMovieItem]:
     """
     Extract movies from vertical movie lists.
 
@@ -132,7 +135,7 @@ def extract_movies_from_vertical_list(dom, max_items=20 * 5) -> dict:
     items = dom.find_all("li", {"class": "posteritem"}) or dom.find_all(
         "li", {"class": "griditem"}
     )
-    movies = {}
+    movies: dict[str, ListMovieItem] = {}
     for item in items:
         if len(movies) >= max_items:
             break

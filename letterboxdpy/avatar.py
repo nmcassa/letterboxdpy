@@ -1,5 +1,7 @@
 from typing import ClassVar
 
+from letterboxdpy.types import AvatarData
+
 
 class Avatar:
     """Class to manage avatar URLs and upscale them if necessary."""
@@ -11,18 +13,27 @@ class Avatar:
 
     def __init__(self, url: str) -> None:
         """Initialize Avatar with the provided URL."""
-        self.top_level = url.split(".")[0].split("//")[1]
+        host = url.split("//", 1)[1] if "//" in url else url
+        self.top_level = host.split(".", 1)[0]
         # Top levels: avatar:a, statics:s, secure
         self.avatar_exists = self.top_level == "a"
         # Storing the URL without query parameters if the avatar exists
         self.url = url.split("?")[0] if self.avatar_exists else url
         # Initializing data dictionary with the initial state
-        self.data = {"exists": self.avatar_exists, "upscaled": False, "url": self.url}
+        self.data: AvatarData = {
+            "exists": self.avatar_exists,
+            "upscaled": False,
+            "url": self.url,
+        }
         # Storing a copy of data for internal use
-        self._upscaled_data = self.data.copy()
+        self._upscaled_data: AvatarData = {
+            "exists": self.avatar_exists,
+            "upscaled": False,
+            "url": self.url,
+        }
 
     @property
-    def upscaled_data(self) -> dict:
+    def upscaled_data(self) -> AvatarData:
         """Return upscaled avatar data if applicable."""
         if self.avatar_exists:
             for default_size in self.DEFAULT_SIZES:
@@ -30,11 +41,9 @@ class Avatar:
                 # If a match is found, update the data with upscaled information
                 if pattern_default in self.url:
                     pattern_upscale = "-0-".join(map(str, self.UPSCALE_SIZE))
-                    self._upscaled_data.update(
-                        {
-                            "upscaled": True,
-                            "url": self.url.replace(pattern_default, pattern_upscale),
-                        }
+                    self._upscaled_data["upscaled"] = True
+                    self._upscaled_data["url"] = self.url.replace(
+                        pattern_default, pattern_upscale
                     )
         return self._upscaled_data
 

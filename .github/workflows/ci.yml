@@ -26,7 +26,7 @@ jobs:
           uv run --locked ruff check .
           uv run ruff format --check .
       - name: Type check with ty
-        run: uv run --with ty ty check letterboxdpy/types.py letterboxdpy/pages/movie_profile.py letterboxdpy/movie.py letterboxdpy/pages/user_list.py letterboxdpy/list.py letterboxdpy/pages/user_watchlist.py letterboxdpy/watchlist.py letterboxdpy/pages/movie_lists.py letterboxdpy/pages/movie_members.py letterboxdpy/pages/movie_reviews.py letterboxdpy/pages/movie_similar.py letterboxdpy/pages/user_lists.py
+        run: uv run --with ty ty check letterboxdpy/types.py letterboxdpy/pages/movie_profile.py letterboxdpy/movie.py letterboxdpy/pages/user_list.py letterboxdpy/list.py letterboxdpy/pages/user_watchlist.py letterboxdpy/watchlist.py letterboxdpy/pages/movie_lists.py letterboxdpy/pages/movie_members.py letterboxdpy/pages/movie_reviews.py letterboxdpy/pages/movie_similar.py letterboxdpy/pages/user_lists.py letterboxdpy/avatar.py letterboxdpy/utils/utils_string.py letterboxdpy/core/models.py
       - name: Run tests
         run: uv run pytest tests
 
