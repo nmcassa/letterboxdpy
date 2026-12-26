@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.11.0](https://github.com/nmcassa/letterboxdpy/compare/v6.10.0...v6.11.0) (2026-12-26)
+
+
+### Features
+
+* **movie:** implement get_reviews_by_rating ([#237](https://github.com/nmcassa/letterboxdpy/issues/237)) ([bb47cf2](https://github.com/nmcassa/letterboxdpy/commit/bb47cf23d7b80d5eb7b199a49c8ac8fb72414958))
+
+
+### Bug Fixes
+
+* **movie:** use tab-panel-details for extended details ([#235](https://github.com/nmcassa/letterboxdpy/issues/235)) ([78f6532](https://github.com/nmcassa/letterboxdpy/commit/78f6532c92d7de9faf048d3c0138f58cc408e12f))
+
 ## [6.10.0](https://github.com/nmcassa/letterboxdpy/compare/v6.9.0...v6.10.0) (2026-12-26)
 
 
