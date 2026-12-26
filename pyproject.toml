@@ -1,6 +1,6 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
 
 [project]
 name = "letterboxdpy"
@@ -57,11 +57,9 @@ Documentation = "https://fastfingertips.github.io/letterboxdpy"
 "Bug Tracker" = "https://github.com/nmcassa/letterboxdpy/issues"
 "Source Code" = "https://github.com/nmcassa/letterboxdpy/archive/refs/heads/main.zip"
 
-[tool.hatch.metadata]
-allow-direct-references = true
-
-[tool.hatch.build.targets.wheel]
-packages = ["letterboxdpy"]
+[tool.uv.build-backend]
+module-root = ""
+namespace = true
 
 [tool.ruff]
 line-length = 88
