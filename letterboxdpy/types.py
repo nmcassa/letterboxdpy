@@ -262,3 +262,73 @@ class MovieReviewsByRatingResponse(TypedDict):
     count: int
     rating: float
     reviews: list[Any]
+
+
+class UserFilmItem(ListMovieItem):
+    id: str
+    rating: float | None
+    liked: bool
+
+
+class UserFilmsResponse(TypedDict, total=False):
+    movies: dict[str, UserFilmItem]
+    count: int
+    liked_count: int
+    rating_count: int
+    liked_percentage: float
+    rating_percentage: float
+    rating_average: float
+
+
+class DiaryActions(TypedDict):
+    rewatched: bool
+    rating: float | None
+    liked: bool
+    reviewed: bool
+
+
+class DiaryPageInfo(TypedDict):
+    url: str
+    no: int
+
+
+class DiaryEntry(TypedDict):
+    name: str
+    slug: str | None
+    id: str | None
+    release: int | None
+    runtime: int | None
+    actions: DiaryActions
+    date: str | None
+    page: DiaryPageInfo
+
+
+class UserDiaryResponse(TypedDict, total=False):
+    entries: dict[str, DiaryEntry]
+    count: int
+    last_page: int
+
+
+class UserReviewMovie(TypedDict):
+    name: str
+    slug: str | None
+    id: str
+    release: int | None
+    link: str
+
+
+class UserReviewItem(TypedDict):
+    movie: UserReviewMovie
+    type: str
+    no: int
+    link: str
+    rating: float | None
+    review: MovieReviewContent
+    date: str | None
+    page: int
+
+
+class UserReviewsResponse(TypedDict, total=False):
+    reviews: dict[str, UserReviewItem]
+    count: int
+    last_page: int

@@ -1,5 +1,6 @@
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import UserReviewsResponse
 from letterboxdpy.utils.movies_extractor import extract_movie_info
 from letterboxdpy.utils.utils_parser import (
     parse_rating,
@@ -14,11 +15,11 @@ class UserReviews:
         self.username = username
         self.url = f"{DOMAIN}/{self.username}/films/reviews/"
 
-    def get_reviews(self):
+    def get_reviews(self) -> UserReviewsResponse:
         return extract_user_reviews(self.url)
 
 
-def extract_user_reviews(url: str) -> dict:
+def extract_user_reviews(url: str) -> UserReviewsResponse:
     """
     Returns a dictionary containing user reviews. The keys are unique log IDs,
     and each value is a dictionary with details about the review,
@@ -27,7 +28,7 @@ def extract_user_reviews(url: str) -> dict:
     LOGS_PER_PAGE = 12
 
     page = 0
-    data = {"reviews": {}}
+    data: UserReviewsResponse = {"reviews": {}}
     while True:
         page += 1
         dom = parse_url(get_page_url(url, page))

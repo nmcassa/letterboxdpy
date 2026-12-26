@@ -11,6 +11,7 @@ from letterboxdpy.constants.project import (
     DOMAIN,
 )
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import UserDiaryResponse
 from letterboxdpy.utils.date_utils import DateUtils
 from letterboxdpy.utils.utils_url import get_page_url
 
@@ -28,7 +29,7 @@ class UserDiary:
         page: int | None = None,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return extract_user_diary(
             self.username, year, month, day, page, fetch_runtime, max_workers
         )
@@ -38,7 +39,7 @@ class UserDiary:
         year: int = CURRENT_YEAR,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return extract_user_diary(
             self.username, year, fetch_runtime=fetch_runtime, max_workers=max_workers
         )
@@ -49,7 +50,7 @@ class UserDiary:
         month: int = CURRENT_MONTH,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return extract_user_diary(
             self.username,
             year,
@@ -65,7 +66,7 @@ class UserDiary:
         day: int = CURRENT_DAY,
         fetch_runtime: bool = False,
         max_workers: int | None = None,
-    ) -> dict:
+    ) -> UserDiaryResponse:
         return extract_user_diary(
             self.username,
             year,
@@ -149,7 +150,7 @@ def extract_user_diary(
     page: int | None = None,
     fetch_runtime: bool = False,
     max_workers: int | None = None,
-) -> dict:
+) -> UserDiaryResponse:
     """
     Extracts the user's diary entries, optionally filtering by year, month, and day.
 
@@ -187,7 +188,7 @@ def extract_user_diary(
 
     BASE_URL = f"{DOMAIN}/{username}/films/diary/{date_filter}"
     pagination = page if page else 1
-    ret = {"entries": {}}
+    ret: UserDiaryResponse = {"entries": {}}
 
     while True:
         url = get_page_url(BASE_URL, pagination)

@@ -3,6 +3,7 @@ from fastfingertips.string_utils import extract_number_from_text
 from letterboxdpy.constants.project import DOMAIN, GENRES
 from letterboxdpy.core.exceptions import ResourceNotFoundError
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import UserFilmItem, UserFilmsResponse
 from letterboxdpy.utils.movies_extractor import extract_movie_info
 from letterboxdpy.utils.utils_url import get_page_url
 
@@ -12,34 +13,34 @@ class UserFilms:
         self.username = username
         self.url = f"{DOMAIN}/{self.username}/films/"
 
-    def get_films(self) -> dict:
+    def get_films(self) -> UserFilmsResponse:
         return extract_user_films(self.url)
 
-    def get_films_rated(self, rating: float | int) -> dict:
+    def get_films_rated(self, rating: float | int) -> UserFilmsResponse:
         assert rating in [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5], "Invalid rating"
         clean_base = self.url.rstrip("/")
         url = f"{clean_base}/rated/{rating}/by/date/"
         return extract_user_films(url)
 
-    def get_films_not_rated(self) -> dict:
+    def get_films_not_rated(self) -> UserFilmsResponse:
         clean_base = self.url.rstrip("/")
         url = f"{clean_base}/rated/none/by/date/"
         return extract_user_films(url)
 
-    def get_genre_info(self):
+    def get_genre_info(self) -> dict[str, int]:
         return extract_user_genre_info(self.username)
 
 
-def extract_user_films(url: str) -> dict:
+def extract_user_films(url: str) -> UserFilmsResponse:
     """Extracts user films and their details from the given URL"""
     FILMS_PER_PAGE = 12 * 6
 
-    def process_page(page_number: int) -> dict:
+    def process_page(page_number: int) -> dict[str, UserFilmItem]:
         """Fetches and processes a page of user films."""
         dom = parse_url(get_page_url(url, page_number))
         return extract_movies_from_user_watched(dom)
 
-    def calculate_statistics(movies: dict) -> dict:
+    def calculate_statistics(movies: dict[str, UserFilmItem]) -> dict:
         """Calculates film statistics including liked and rating percentages."""
         liked_count = sum(movie["liked"] for movie in movies.values())
         rating_count = len(
@@ -69,7 +70,7 @@ def extract_user_films(url: str) -> dict:
             "rating_average": rating_average,
         }
 
-    movie_list = {"movies": {}}
+    movie_list: UserFilmsResponse = {"movies": {}}
     page = 0
 
     while True:
@@ -85,7 +86,7 @@ def extract_user_films(url: str) -> dict:
     return movie_list
 
 
-def extract_movies_from_user_watched(dom, max=12 * 6) -> dict:
+def extract_movies_from_user_watched(dom, max=12 * 6) -> dict[str, UserFilmItem]:
     """
     supports user watched films section
     """
@@ -184,8 +185,8 @@ def extract_movies_from_user_watched(dom, max=12 * 6) -> dict:
     return movies
 
 
-def extract_user_genre_info(username: str) -> dict:
-    ret = {}
+def extract_user_genre_info(username: str) -> dict[str, int]:
+    ret: dict[str, int] = {}
     for genre in GENRES:
         try:
             dom = parse_url(f"{DOMAIN}/{username}/films/genre/{genre}/")
