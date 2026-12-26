@@ -2,7 +2,7 @@ import re
 
 from letterboxdpy.core.encoder import SecretsEncoder
 from letterboxdpy.pages import user_list
-from letterboxdpy.pages.user_list import ListMetaData
+from letterboxdpy.types import ListMetaData, ListMovieItem
 from letterboxdpy.utils.utils_file import JsonFile
 
 
@@ -11,7 +11,7 @@ class List:
         def __init__(self, username: str, slug: str) -> None:
             self.list = user_list.UserList(username, slug)
 
-    def __init__(self, username: str, slug: str | None = None) -> None:
+    def __init__(self, username: str, slug: str) -> None:
         assert re.match("^[A-Za-z0-9_]+$", username), "Invalid author"
 
         self.username = username.lower()
@@ -35,7 +35,7 @@ class List:
 
     # Properties
     @property
-    def movies(self) -> dict:
+    def movies(self) -> dict[str, ListMovieItem]:
         if self._movies is None:
             self._movies = self.get_movies()
         return self._movies
@@ -72,37 +72,37 @@ class List:
         )
 
     def jsonify(self) -> dict:
-        return JsonFile.parse(self.__str__())
+        return JsonFile.parse(self.__str__()) or {}
 
     # Data Retrieval Methods
     def get_url(self) -> str:
         return self.pages.list.url
 
-    def get_title(self) -> str:
+    def get_title(self) -> str | None:
         return self.pages.list.get_title()
 
-    def get_author(self) -> str:
+    def get_author(self) -> str | None:
         return self.pages.list.get_author()
 
-    def get_description(self) -> str:
+    def get_description(self) -> str | None:
         return self.pages.list.get_description()
 
-    def get_date_created(self) -> list:
+    def get_date_created(self) -> str | None:
         return self.pages.list.get_date_created()
 
-    def get_date_updated(self) -> list:
+    def get_date_updated(self) -> str | None:
         return self.pages.list.get_date_updated()
 
-    def get_tags(self) -> list:
+    def get_tags(self) -> list[str]:
         return self.pages.list.get_tags()
 
-    def get_movies(self) -> dict:
+    def get_movies(self) -> dict[str, ListMovieItem]:
         return self.pages.list.get_movies()
 
     def get_count(self) -> int:
         return self.pages.list.get_count()
 
-    def get_list_id(self) -> str:
+    def get_list_id(self) -> str | None:
         return self.pages.list.get_list_id()
 
     def get_list_meta(self, url: str) -> ListMetaData:

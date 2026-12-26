@@ -184,3 +184,19 @@ class SearchResponse(TypedDict):
     end_page: int
     count: int
     results: list[dict[str, Any]]
+
+
+class ListMovieItem(TypedDict):
+    slug: str | None
+    name: str
+    year: int | None
+    url: str
+
+
+class ListMetaData(TypedDict):
+    url: str | None
+    title: str | None
+    owner: str | None
+    list_id: str | None
+    is_available: bool
+    error: str | None

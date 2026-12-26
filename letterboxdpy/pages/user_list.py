@@ -4,6 +4,7 @@ from fastfingertips.url_utils import urls_match
 
 from letterboxdpy.constants.project import DOMAIN
 from letterboxdpy.core.scraper import parse_url
+from letterboxdpy.types import ListMetaData, ListMovieItem
 from letterboxdpy.utils.date_utils import DateUtils
 from letterboxdpy.utils.movies_extractor import extract_movies_from_vertical_list
 from letterboxdpy.utils.utils_parser import (
@@ -12,12 +13,6 @@ from letterboxdpy.utils.utils_parser import (
     get_movie_count_from_meta,
 )
 from letterboxdpy.utils.utils_url import get_page_url
-
-
-class ListMetaData(dict):
-    """Type definition for list metadata"""
-
-    pass
 
 
 class UserList:
@@ -35,25 +30,25 @@ class UserList:
     def __str__(self) -> str:
         return f"Not printable object of type: {self.__class__.__name__}"
 
-    def get_title(self) -> str:
+    def get_title(self) -> str | None:
         return extract_title(self.dom)
 
-    def get_author(self) -> str:
+    def get_author(self) -> str | None:
         return extract_author(self.dom)
 
-    def get_description(self) -> str:
+    def get_description(self) -> str | None:
         return extract_description(self.dom)
 
-    def get_date_created(self) -> list:
+    def get_date_created(self) -> str | None:
         return extract_date_created(self.dom)
 
-    def get_date_updated(self) -> list:
+    def get_date_updated(self) -> str | None:
         return extract_date_updated(self.dom)
 
-    def get_tags(self) -> list:
+    def get_tags(self) -> list[str]:
         return extract_tags(self.dom)
 
-    def get_movies(self) -> dict:
+    def get_movies(self) -> dict[str, ListMovieItem]:
         return extract_movies(self.url, self.FILMS_PER_PAGE)
 
     def get_count(self) -> int:
@@ -118,8 +113,8 @@ def extract_count(dom) -> int:
 
 def extract_movies(
     list_url: str, items_per_page: int = UserList.FILMS_PER_PAGE
-) -> dict:
-    data = {}
+) -> dict[str, ListMovieItem]:
+    data: dict[str, ListMovieItem] = {}
 
     page = 1
     while True:
@@ -135,7 +130,7 @@ def extract_movies(
     return data
 
 
-def extract_title(dom) -> str:
+def extract_title(dom) -> str | None:
     return get_meta_content(dom, property="og:title")
 
 
@@ -159,7 +154,7 @@ def extract_author(dom) -> str | None:
     return data.get_text(strip=True) if data else None
 
 
-def extract_description(dom) -> str:
+def extract_description(dom) -> str | None:
     return get_meta_content(dom, property="og:description")
 
 
@@ -194,7 +189,7 @@ def extract_date_updated(dom) -> str | None:
     return None
 
 
-def extract_tags(dom) -> list:
+def extract_tags(dom) -> list[str]:
     """
     Scraping the tag links from a Letterboxd list page and
     .. extracting just the tag names into a clean list.
@@ -239,7 +234,7 @@ def extract_list_meta(dom, url: str) -> ListMetaData:
 
         # Check for URL redirection
         # symmetric=False: checks if url == list_url or url + "/" == list_url
-        if not urls_match(url, list_url, symmetric=False):
+        if list_url and not urls_match(url, list_url, symmetric=False):
             print(f"Redirected to {list_url}")
 
         # Update metadata
