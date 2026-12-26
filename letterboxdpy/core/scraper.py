@@ -55,7 +55,7 @@ class Scraper:
 
     def __init__(self, domain: str = headers["referer"], user_agent: str | None = None):
         """Initialize the scraper with the specified domain and user-agent."""
-        self.headers = self.headers.copy()
+        self.headers = self.headers.copy()  # ty: ignore[invalid-attribute-access]
         if domain:
             if not domain.startswith(("http://", "https://")):
                 domain = f"https://{domain}"
@@ -230,7 +230,7 @@ class Scraper:
             # Attach the final URL after all redirections.
             # This allows downstream page classes (like MovieProfile) to resolve
             # the canonical slug from an external ID in a single network request.
-            soup.final_url = response.url
+            soup.final_url = response.url  # ty: ignore[missing-attribute]
             return soup
         except Exception as e:
             raise InvalidResponseError(f"Error parsing response: {e}") from e

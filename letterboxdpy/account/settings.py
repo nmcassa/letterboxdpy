@@ -55,7 +55,7 @@ class UserSettings:
         select = self._form.find("select", {"name": name})
         if not select:
             return ""
-        opt = select.find("option", selected=True)  # type: ignore
+        opt = select.find("option", selected=True)
         val = opt.get("value", "") if opt else ""
         return str(val)
 
@@ -63,7 +63,7 @@ class UserSettings:
         if not self._form:
             return False
         cb = self._form.find("input", {"name": name, "type": "checkbox"})
-        return cb is not None and cb.has_attr("checked")  # type: ignore
+        return cb is not None and cb.has_attr("checked")
 
     def _extract_favorite_films(self) -> list[dict[str, str]]:
         """Extract favorite films (ID, name) from DOM or fallback to inputs."""
@@ -148,7 +148,7 @@ class UserSettings:
             self.get_profile()
 
         if self._profile_payload:
-            return self._profile_payload.get("favouriteFilms", [])  # type: ignore
+            return self._profile_payload.get("favouriteFilms", [])
         return []
 
     def set_favorite_films_order(self, new_order: list[str]) -> dict:
@@ -173,7 +173,7 @@ class UserSettings:
         for cb in checkboxes:
             name = cb.get("name")
             if name:
-                states[str(name)] = cb.has_attr("checked")  # type: ignore
+                states[str(name)] = cb.has_attr("checked")
 
         self._notification_payload = states
         return states

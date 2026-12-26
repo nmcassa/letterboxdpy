@@ -48,7 +48,7 @@ class JsonFile(File):
     EXTENSION = ".json"
 
     @classmethod
-    def save(
+    def save(  # ty: ignore[incompatible-method-override]
         cls,
         path: str,
         data: dict | list,
@@ -88,7 +88,9 @@ class CsvFile(File):
     EXTENSION = ".csv"
 
     @classmethod
-    def save(cls, path: str, rows: list, headers: list | None = None) -> None:
+    def save(  # ty: ignore[incompatible-method-override]
+        cls, path: str, rows: list, headers: list | None = None
+    ) -> None:
         """Save rows to a CSV file. First row can be headers."""
         import csv
 
@@ -116,7 +118,7 @@ class BinaryFile(File):
     EXTENSION = ""
 
     @classmethod
-    def save(cls, path: str, data: bytes) -> None:
+    def save(cls, path: str, data: bytes) -> None:  # ty: ignore[incompatible-method-override]
         """Save binary data to file."""
         with open(cls._get_path(path), "wb") as f:
             f.write(data)
