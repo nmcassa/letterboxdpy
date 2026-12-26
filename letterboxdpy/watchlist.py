@@ -8,6 +8,7 @@ import re
 from letterboxdpy.core.encoder import SecretsEncoder
 from letterboxdpy.core.exceptions import PrivateRouteError
 from letterboxdpy.pages import user_watchlist
+from letterboxdpy.types import ListMovieItem
 from letterboxdpy.utils.utils_file import JsonFile
 
 
@@ -29,7 +30,7 @@ class Watchlist:
 
     # Properties
     @property
-    def movies(self) -> dict:
+    def movies(self) -> dict[str, ListMovieItem]:
         if self._movies is None:
             self._movies = self.get_movies()
         return self._movies
@@ -44,7 +45,7 @@ class Watchlist:
         )
 
     def jsonify(self) -> dict:
-        return JsonFile.parse(self.__str__())
+        return JsonFile.parse(self.__str__()) or {}
 
     # Data Retrieval Methods
     def get_owner(self) -> str:
@@ -56,7 +57,7 @@ class Watchlist:
     def get_count(self) -> int:
         return self.pages.watchlist.get_count()
 
-    def get_movies(self) -> dict:
+    def get_movies(self) -> dict[str, ListMovieItem]:
         return self.pages.watchlist.get_movies()
 
 
