@@ -315,19 +315,21 @@ def extract_movie_details(dom):
 
 def extract_movie_extended_details(dom) -> MovieExtendedDetails:
     """Extract detailed movie information from details page."""
-    dom_details = dom.find("div", {"id": ["tab-details"]})
+    dom_details = dom.find("div", {"id": ["tab-panel-details"]})
 
     data: MovieExtendedDetails = {"country": [], "studio": [], "language": []}
 
     if dom_details:
         for a in dom_details.find_all("a"):
+            href = a.get("href", "")
             text = a.text.strip()
-            if a["href"][1:7] == "studio":
-                data["studio"].append(text)
-            elif a["href"][7:14] == "country":
-                data["country"].append(text)
-            elif a["href"][7:15] == "language":
-                data["language"].append(text)
+            if isinstance(href, str):
+                if href.startswith("/studio/"):
+                    data["studio"].append(text)
+                elif href.startswith("/films/country/"):
+                    data["country"].append(text)
+                elif href.startswith("/films/language/"):
+                    data["language"].append(text)
 
     return data
 
